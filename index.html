@@ -1,40 +1,109 @@
 <!doctype html>
-<html lang="en">
+<html lang="ur" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#163b65"><meta name="description" content="Offline boys tuition attendance register">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>GS Tuition Academy — Attendance</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b68">
+<title>GS Tuition Academy</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <style>
-:root{font-family:system-ui,Arial,sans-serif;color:#172536;background:#f3f6fa}*{box-sizing:border-box}body{margin:0}header{background:#163b65;color:white;padding:18px 16px}h1{font-size:21px;margin:0}header p{margin:5px 0 0;color:#dce9f6;font-size:13px}.wrap{max-width:900px;margin:auto;padding:14px}.panel{background:white;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 2px 10px #152b4410}h2{font-size:17px;margin:0 0 12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,select,button{font:inherit;border-radius:9px;padding:10px;border:1px solid #cbd5e1}input{min-width:0;flex:1}button{background:#163b65;color:white;border:0;font-weight:600}button.secondary{background:#e8eef5;color:#163b65}button.danger{background:#a83232}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#eef4fa;padding:10px;border-radius:10px;text-align:center}.stat b{display:block;font-size:22px}.muted{color:#66778a;font-size:13px}.student{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #edf0f4}.student:last-child{border:0}.student .name{flex:1;min-width:90px}.status{display:flex;gap:4px}.status button{padding:7px 9px;font-size:12px}.status .selected{outline:3px solid #9bc5ed}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.day,.weekday{padding:8px 2px;text-align:center;border-radius:7px;font-size:13px}.weekday{font-weight:700;color:#607184}.day{background:#f0f4f8;min-height:40px}.day.active{background:#163b65;color:white}.day.today{border:2px solid #e39a2b}.day small{display:block;font-size:9px}.hidden{display:none}.filebtn{display:inline-block;background:#e8eef5;color:#163b65;padding:10px;border-radius:9px;font-weight:600;font-size:13px}#fileInput{display:none}@media(max-width:480px){.student{flex-wrap:wrap}.student .name{flex-basis:100%}.status{margin-left:auto}.day{min-height:35px;padding:6px 1px}}
+:root{--navy:#123b68;--blue:#1f67a5;--bg:#f3f6fa;--ink:#172536;--muted:#64748b;--line:#dbe3ec;--green:#16834b;--red:#c0392b;--amber:#a66a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Naskh Arabic",sans-serif}
+header{background:linear-gradient(120deg,#123b68,#1f67a5);color:white;padding:20px 16px 16px}
+header h1{font-size:22px;margin:0 0 4px}header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:900px;margin:auto;padding:14px}
+nav{display:flex;gap:8px;overflow:auto;margin:0 0 14px}
+nav button,.btn{border:0;border-radius:10px;padding:11px 14px;background:#e4edf6;color:var(--navy);font-weight:700;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--navy);color:#fff}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:13px;box-shadow:0 2px 8px #123b6808}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:#f5f8fc;border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:20px;display:block;margin-top:4px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff;color:var(--ink);margin:4px 0 10px}
+label{font-size:13px;font-weight:700;display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+button{cursor:pointer;font:inherit}.btn{margin:3px 0}.btn.small{padding:7px 10px;font-size:12px}.btn.green{background:#e2f5e9;color:#12683c}.btn.red{background:#fde9e7;color:#a12c22}.btn.amber{background:#fff2d6;color:#875700}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}th{color:var(--muted)}
+.pill{border-radius:30px;padding:4px 8px;font-size:11px;font-weight:700;background:#edf2f7}.present{background:#e1f5e8;color:#12683c}.absent{background:#fde9e7;color:#a12c22}.leave{background:#fff2d6;color:#875700}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:12px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{min-height:47px;background:#f5f8fc;border:1px solid var(--line);border-radius:8px;padding:5px;text-align:center;font-size:12px}.day.today{border:2px solid var(--blue)}.day.marked{background:#e2f5e9}.day small{display:block;color:var(--muted)}
+.student{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.student:last-child{border:0}
+.notice{padding:10px;border-radius:10px;background:#fff7df;color:#765000;font-size:12px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>GS Tuition Academy</h1><p>Boys Attendance Register · Offline App</p></div></header>
-<main class="wrap">
-<section class="panel"><h2>Selected date</h2><div class="calendar-head"><button class="secondary" id="prev">‹ Previous</button><b id="monthLabel"></b><button class="secondary" id="next">Next ›</button></div><div class="calendar" id="calendar"></div><p class="muted">Date select kar ke neeche students ki attendance mark karein.</p></section>
-<section class="panel"><h2>Daily summary</h2><div class="stats"><div class="stat"><b id="presentCount">0</b><span class="muted">Present</span></div><div class="stat"><b id="absentCount">0</b><span class="muted">Absent</span></div><div class="stat"><b id="leaveCount">0</b><span class="muted">Leave</span></div></div></section>
-<section class="panel"><h2>Add boys student</h2><div class="row"><input id="studentName" placeholder="Student name" maxlength="60"><button id="addStudent">Add student</button></div></section>
-<section class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Students attendance</h2><span class="muted" id="dateLabel"></span></div><div id="students"></div></section>
-<section class="panel"><h2>Monthly report & backup</h2><div class="row"><button class="secondary" id="reportBtn">Show monthly report</button><button class="secondary" id="exportBtn">Download backup</button><label class="filebtn" for="fileInput">Restore backup</label><input id="fileInput" type="file" accept="application/json"></div><p class="muted" id="report"></p><p class="muted">Data isi phone/browser mein save hota hai. Browser data clear ya phone change karne se pehle backup zaroor download karein.</p></section>
+<header><h1>GS Tuition Academy</h1><p>طلبہ کی حاضری اور ماہانہ فیس مینجمنٹ</p></header>
+<main>
+<nav>
+<button class="active" data-tab="home">ڈیش بورڈ</button>
+<button data-tab="students">طلبہ</button>
+<button data-tab="attendance">حاضری</button>
+<button data-tab="fees">فیس</button>
+<button data-tab="reports">رپورٹس / بیک اپ</button>
+</nav>
+<section id="home" class="tab">
+<div class="panel"><h2>آج کا خلاصہ</h2><div class="grid">
+<div class="stat"><small>کل طلبہ</small><strong id="totalStudents">0</strong></div>
+<div class="stat"><small>آج حاضر</small><strong id="todayPresent">0</strong></div>
+<div class="stat"><small>آج غیر حاضر</small><strong id="todayAbsent">0</strong></div>
+<div class="stat"><small>اس ماہ وصول فیس</small><strong id="monthPaid">Rs. 0</strong></div>
+</div></div>
+<div class="panel"><h2>فیس کا خلاصہ — موجودہ مہینہ</h2><div class="grid">
+<div class="stat"><small>متوقع فیس</small><strong id="expectedFees">Rs. 0</strong></div>
+<div class="stat"><small>وصول شدہ</small><strong id="receivedFees">Rs. 0</strong></div>
+<div class="stat"><small>باقی فیس</small><strong id="dueFees">Rs. 0</strong></div>
+<div class="stat"><small>ادائیگی کرنے والے</small><strong id="paidStudents">0</strong></div>
+</div></div>
+</section>
+
+<section id="students" class="tab hidden">
+<div class="panel"><h2>نیا طالب علم شامل کریں</h2>
+<form id="studentForm">
+<label>طالب علم کا نام</label><input id="studentName" required placeholder="نام لکھیں">
+<label>ماہانہ فیس (روپے) — ہر طالب علم کی الگ</label><input id="studentFee" type="number" min="0" step="1" required placeholder="مثلاً 2000">
+<label>رابطہ / نوٹ (اختیاری)</label><input id="studentNote" placeholder="اختیاری">
+<button class="btn primary" type="submit">طالب علم محفوظ کریں</button>
+</form></div>
+<div class="panel"><h2>طلبہ کی فہرست</h2><div id="studentList" class="muted">ابھی کوئی طالب علم شامل نہیں۔</div></div>
+</section>
+
+<section id="attendance" class="tab hidden">
+<div class="panel"><h2>ماہانہ حاضری کیلنڈر</h2>
+<div class="row"><button class="btn" id="prevMonth">پچھلا مہینہ</button><strong id="monthLabel" style="text-align:center"></strong><button class="btn" id="nextMonth">اگلا مہینہ</button></div>
+<label>طالب علم منتخب کریں</label><select id="attendanceStudent"></select>
+<div class="row"><label>تاریخ</label><input id="attendanceDate" type="date"></div>
+<div class="row"><button class="btn green" id="markPresent">حاضر</button><button class="btn red" id="markAbsent">غیر حاضر</button><button class="btn amber" id="markLeave">چھٹی</button></div>
+<div class="calendar" id="calendar"></div>
+<p class="muted">کیلنڈر میں تاریخ منتخب کرکے حاضری لگائیں۔</p>
+</div>
+<div class="panel"><h2>منتخب تاریخ کی حاضری</h2><div id="dayAttendance"></div></div>
+</section>
+
+<section id="fees" class="tab hidden">
+<div class="panel"><h2>فیس وصول کریں</h2>
+<label>طالب علم</label><select id="feeStudent"></select>
+<label>فیس کا مہینہ</label><input id="feeMonth" type="month">
+<label>وصول شدہ رقم (روپے)</label><input id="feeAmount" type="number" min="1" step="1" placeholder="مثلاً 1000">
+<label>وصولی کی تاریخ</label><input id="feeDate" type="date">
+<label>نوٹ (اختیاری)</label><input id="feeNote" placeholder="مثلاً نقد">
+<button class="btn primary" id="addPayment">فیس وصولی محفوظ کریں</button>
+</div>
+<div class="panel"><h2>ماہانہ فیس اسٹیٹس</h2>
+<div class="row"><label>مہینہ</label><input id="feesViewMonth" type="month"></div>
+<div id="feeStatus"></div>
+</div>
+<div class="panel"><h2>فیس وصولی کا ریکارڈ</h2><div id="paymentHistory"></div></div>
+</section>
+
+<section id="reports" class="tab hidden">
+<div class="panel"><h2>رپورٹس اور ڈیٹا بیک اپ</h2>
+<p class="muted">بیک اپ فائل اپنے فون میں محفوظ رکھیں۔ فون یا براؤزر تبدیل کرنے سے پہلے بیک اپ بنائیں۔</p>
+<div class="row"><button class="btn primary" id="exportBackup">Backup ڈاؤن لوڈ</button><button class="btn" id="importBtn">Backup بحال کریں</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+<button class="btn" id="exportCsv">طلبہ کی فیس CSV</button>
+</div>
+<div class="panel"><h2>اہم بات</h2><div class="notice">ڈیٹا اسی موبائل کے براؤزر میں محفوظ رہتا ہے۔ GitHub Pages صرف ایپ کی فائلیں ہوسٹ کرتا ہے، حاضری اور فیس کا ریکارڈ خودکار طور پر کسی دوسرے فون سے Sync نہیں ہوتا۔ باقاعدگی سے Backup بنائیں۔</div></div>
+</section>
 </main>
-<script>
-const DB='GSTuitionAttendance', STORE='records';
-let db, students=[], selected=new Date(); selected.setHours(0,0,0,0);
-const $=id=>document.getElementById(id), key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let d=r.result;d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-function all(){return new Promise((resolve,reject)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-function saveAll(){return new Promise((resolve,reject)=>{let t=db.transaction(STORE,'readwrite'),s=t.objectStore(STORE);s.clear();students.forEach(x=>s.add(x));t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
-function attendance(date,id){return (students.find(s=>s.id===id)?.days||{})[date]||''}
-function setStatus(id,status){let s=students.find(x=>x.id===id);s.days=s.days||{};if(s.days[key(selected)]===status)delete s.days[key(selected)];else s.days[key(selected)]=status;saveAll().then(render)}
-function render(){renderCalendar();$('dateLabel').textContent=key(selected);let counts={P:0,A:0,L:0};$('students').innerHTML='';students.forEach(s=>{let st=attendance(key(selected),s.id);if(st)counts[st]++;let div=document.createElement('div');div.className='student';let name=document.createElement('span');name.className='name';name.textContent=s.name;let controls=document.createElement('div');controls.className='status';[['P','Present'],['A','Absent'],['L','Leave']].forEach(([v,t])=>{let b=document.createElement('button');b.textContent=v;b.title=t;b.className=(st===v?'selected ':'')+'secondary';b.onclick=()=>setStatus(s.id,v);controls.appendChild(b)});let del=document.createElement('button');del.textContent='×';del.className='danger';del.title='Remove student';del.onclick=()=>{if(confirm('Remove '+s.name+'?')){students=students.filter(x=>x.id!==s.id);saveAll().then(render)}};div.append(name,controls,del);$('students').appendChild(div)});$('presentCount').textContent=counts.P;$('absentCount').textContent=counts.A;$('leaveCount').textContent=counts.L}
-function renderCalendar(){let y=selected.getFullYear(),m=selected.getMonth();$('monthLabel').textContent=selected.toLocaleDateString('en',{month:'long',year:'numeric'});let c=$('calendar');c.innerHTML='';['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(x=>{let e=document.createElement('div');e.className='weekday';e.textContent=x;c.append(e)});let first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();for(let i=0;i<first;i++){let e=document.createElement('div');c.append(e)}for(let d=1;d<=n;d++){let dt=new Date(y,m,d),e=document.createElement('button');e.className='day secondary'+(key(dt)===key(selected)?' active':'');let today=new Date();if(key(dt)===key(today))e.classList.add('today');e.textContent=d;e.onclick=()=>{selected=dt;render()};c.append(e)}}
-$('prev').onclick=()=>{selected.setDate(1);selected.setMonth(selected.getMonth()-1);render()};$('next').onclick=()=>{selected.setDate(1);selected.setMonth(selected.getMonth()+1);render()};
-$('addStudent').onclick=()=>{let n=$('studentName').value.trim();if(!n)return alert('Student name likhein');students.push({id:Date.now()+Math.random(),name:n,days:{}});$('studentName').value='';saveAll().then(render)};
-$('reportBtn').onclick=()=>{let y=selected.getFullYear(),m=selected.getMonth(),start=`${y}-${String(m+1).padStart(2,'0')}-`,out=students.map(s=>{let vals=Object.entries(s.days||{}).filter(([d])=>d.startsWith(start)).map(x=>x[1]),p=vals.filter(x=>x==='P').length,a=vals.filter(x=>x==='A').length,l=vals.filter(x=>x==='L').length;return `${s.name}: Present ${p}, Absent ${a}, Leave ${l}`});$('report').textContent=out.join(' | ')||'Is month ka record nahi hai.'};
-$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({students,exported:new Date().toISOString()},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='GS-Tuition-backup.json';a.click();URL.revokeObjectURL(a.href)};
-$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.students))throw Error();if(confirm('Restore backup? Current student list and records will be replaced.')){students=data.students;await saveAll();render();alert('Backup restored')}}catch{alert('Backup file valid nahi hai')}e.target.value=''};
-(async()=>{db=await openDB();students=await all();render()})().catch(e=>alert('Storage start nahi ho saka: '+e));
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script>
+<script src="./app.js"></script>
 </body></html>
