@@ -1,109 +1,100 @@
-<!doctype html>
-<html lang="ur" dir="rtl">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123b68">
 <title>GS Tuition Academy</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <style>
-:root{--navy:#123b68;--blue:#1f67a5;--bg:#f3f6fa;--ink:#172536;--muted:#64748b;--line:#dbe3ec;--green:#16834b;--red:#c0392b;--amber:#a66a00}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Naskh Arabic",sans-serif}
-header{background:linear-gradient(120deg,#123b68,#1f67a5);color:white;padding:20px 16px 16px}
-header h1{font-size:22px;margin:0 0 4px}header p{margin:0;font-size:13px;opacity:.9}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#172536;font-family:Arial,sans-serif}
+header{background:#123b68;color:white;text-align:center;padding:18px}
 main{max-width:900px;margin:auto;padding:14px}
-nav{display:flex;gap:8px;overflow:auto;margin:0 0 14px}
-nav button,.btn{border:0;border-radius:10px;padding:11px 14px;background:#e4edf6;color:var(--navy);font-weight:700;white-space:nowrap}
-nav button.active,.btn.primary{background:var(--navy);color:#fff}
-.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:13px;box-shadow:0 2px 8px #123b6808}
-h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.stat{background:#f5f8fc;border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:20px;display:block;margin-top:4px}
-input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff;color:var(--ink);margin:4px 0 10px}
-label{font-size:13px;font-weight:700;display:block}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-button{cursor:pointer;font:inherit}.btn{margin:3px 0}.btn.small{padding:7px 10px;font-size:12px}.btn.green{background:#e2f5e9;color:#12683c}.btn.red{background:#fde9e7;color:#a12c22}.btn.amber{background:#fff2d6;color:#875700}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}th{color:var(--muted)}
-.pill{border-radius:30px;padding:4px 8px;font-size:11px;font-weight:700;background:#edf2f7}.present{background:#e1f5e8;color:#12683c}.absent{background:#fde9e7;color:#a12c22}.leave{background:#fff2d6;color:#875700}
-.hidden{display:none!important}.muted{color:var(--muted);font-size:12px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{min-height:47px;background:#f5f8fc;border:1px solid var(--line);border-radius:8px;padding:5px;text-align:center;font-size:12px}.day.today{border:2px solid var(--blue)}.day.marked{background:#e2f5e9}.day small{display:block;color:var(--muted)}
-.student{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.student:last-child{border:0}
-.notice{padding:10px;border-radius:10px;background:#fff7df;color:#765000;font-size:12px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+nav{display:flex;gap:6px;overflow:auto;margin-bottom:14px}
+button{border:0;border-radius:8px;padding:10px 12px;background:#123b68;color:white;font-weight:600;cursor:pointer}
+nav button{white-space:nowrap}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px #0000000b}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 12px;font-size:15px}
+label{font-weight:bold;font-size:14px}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{background:#edf3f9;padding:12px;border-radius:9px}
+.stat small{display:block;color:#64748b}.stat strong{font-size:20px}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row button{flex:1}
+.green{background:#16834b}.red{background:#c0392b}.orange{background:#a66a00}
+.student{padding:10px 0;border-bottom:1px solid #e2e8f0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #e2e8f0}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.day{padding:9px 2px;background:#e7eef6;color:#123b68}
+.note{font-size:12px;color:#64748b;line-height:1.5}
 </style>
 </head>
 <body>
-<header><h1>GS Tuition Academy</h1><p>طلبہ کی حاضری اور ماہانہ فیس مینجمنٹ</p></header>
+<header><h2>GS Tuition Academy</h2><div>Attendance & Fees Management</div></header>
 <main>
 <nav>
-<button class="active" data-tab="home">ڈیش بورڈ</button>
-<button data-tab="students">طلبہ</button>
-<button data-tab="attendance">حاضری</button>
-<button data-tab="fees">فیس</button>
-<button data-tab="reports">رپورٹس / بیک اپ</button>
+<button onclick="showTab('home')">Dashboard</button>
+<button onclick="showTab('students')">Students</button>
+<button onclick="showTab('attendance')">Attendance</button>
+<button onclick="showTab('fees')">Fees</button>
+<button onclick="showTab('backup')">Backup</button>
 </nav>
-<section id="home" class="tab">
-<div class="panel"><h2>آج کا خلاصہ</h2><div class="grid">
-<div class="stat"><small>کل طلبہ</small><strong id="totalStudents">0</strong></div>
-<div class="stat"><small>آج حاضر</small><strong id="todayPresent">0</strong></div>
-<div class="stat"><small>آج غیر حاضر</small><strong id="todayAbsent">0</strong></div>
-<div class="stat"><small>اس ماہ وصول فیس</small><strong id="monthPaid">Rs. 0</strong></div>
-</div></div>
-<div class="panel"><h2>فیس کا خلاصہ — موجودہ مہینہ</h2><div class="grid">
-<div class="stat"><small>متوقع فیس</small><strong id="expectedFees">Rs. 0</strong></div>
-<div class="stat"><small>وصول شدہ</small><strong id="receivedFees">Rs. 0</strong></div>
-<div class="stat"><small>باقی فیس</small><strong id="dueFees">Rs. 0</strong></div>
-<div class="stat"><small>ادائیگی کرنے والے</small><strong id="paidStudents">0</strong></div>
+
+<section id="home">
+<div class="card"><h3>Aaj ka Dashboard</h3><div class="grid">
+<div class="stat"><small>Total Students</small><strong id="total">0</strong></div>
+<div class="stat"><small>Aaj Present</small><strong id="present">0</strong></div>
+<div class="stat"><small>Aaj Absent</small><strong id="absent">0</strong></div>
+<div class="stat"><small>Is Mahine Fees Received</small><strong id="received">Rs. 0</strong></div>
+<div class="stat"><small>Is Mahine Remaining Fees</small><strong id="remaining">Rs. 0</strong></div>
 </div></div>
 </section>
 
-<section id="students" class="tab hidden">
-<div class="panel"><h2>نیا طالب علم شامل کریں</h2>
-<form id="studentForm">
-<label>طالب علم کا نام</label><input id="studentName" required placeholder="نام لکھیں">
-<label>ماہانہ فیس (روپے) — ہر طالب علم کی الگ</label><input id="studentFee" type="number" min="0" step="1" required placeholder="مثلاً 2000">
-<label>رابطہ / نوٹ (اختیاری)</label><input id="studentNote" placeholder="اختیاری">
-<button class="btn primary" type="submit">طالب علم محفوظ کریں</button>
-</form></div>
-<div class="panel"><h2>طلبہ کی فہرست</h2><div id="studentList" class="muted">ابھی کوئی طالب علم شامل نہیں۔</div></div>
+<section id="students" class="hidden">
+<div class="card"><h3>Naya Student Add Karein</h3>
+<label>Student ka Naam</label><input id="name" placeholder="Student ka naam">
+<label>Monthly Fees (Har Student ki Alag)</label><input id="monthlyFee" type="number" min="0" placeholder="Misal: 2000">
+<label>Note (Optional)</label><input id="studentNote" placeholder="Optional note">
+<button onclick="addStudent()">Save Student</button>
+</div>
+<div class="card"><h3>Students ki List</h3><div id="studentList"></div></div>
 </section>
 
-<section id="attendance" class="tab hidden">
-<div class="panel"><h2>ماہانہ حاضری کیلنڈر</h2>
-<div class="row"><button class="btn" id="prevMonth">پچھلا مہینہ</button><strong id="monthLabel" style="text-align:center"></strong><button class="btn" id="nextMonth">اگلا مہینہ</button></div>
-<label>طالب علم منتخب کریں</label><select id="attendanceStudent"></select>
-<div class="row"><label>تاریخ</label><input id="attendanceDate" type="date"></div>
-<div class="row"><button class="btn green" id="markPresent">حاضر</button><button class="btn red" id="markAbsent">غیر حاضر</button><button class="btn amber" id="markLeave">چھٹی</button></div>
-<div class="calendar" id="calendar"></div>
-<p class="muted">کیلنڈر میں تاریخ منتخب کرکے حاضری لگائیں۔</p>
+<section id="attendance" class="hidden">
+<div class="card"><h3>Attendance Lagayein</h3>
+<label>Student Select Karein</label><select id="attendanceStudent"></select>
+<label>Date</label><input type="date" id="attendanceDate">
+<div class="row">
+<button class="green" onclick="markAttendance('Present')">Present</button>
+<button class="red" onclick="markAttendance('Absent')">Absent</button>
+<button class="orange" onclick="markAttendance('Leave')">Leave</button>
+</div></div>
+<div class="card"><h3>Monthly Attendance Calendar</h3>
+<input type="month" id="calendarMonth"><div class="calendar" id="calendar"></div>
+<p class="note">Calendar mein date select karne se attendance date set ho jayegi.</p>
 </div>
-<div class="panel"><h2>منتخب تاریخ کی حاضری</h2><div id="dayAttendance"></div></div>
+<div class="card"><h3>Selected Date Attendance</h3><div id="dayList"></div></div>
 </section>
 
-<section id="fees" class="tab hidden">
-<div class="panel"><h2>فیس وصول کریں</h2>
-<label>طالب علم</label><select id="feeStudent"></select>
-<label>فیس کا مہینہ</label><input id="feeMonth" type="month">
-<label>وصول شدہ رقم (روپے)</label><input id="feeAmount" type="number" min="1" step="1" placeholder="مثلاً 1000">
-<label>وصولی کی تاریخ</label><input id="feeDate" type="date">
-<label>نوٹ (اختیاری)</label><input id="feeNote" placeholder="مثلاً نقد">
-<button class="btn primary" id="addPayment">فیس وصولی محفوظ کریں</button>
+<section id="fees" class="hidden">
+<div class="card"><h3>Fees Receive Karein</h3>
+<label>Student Select Karein</label><select id="feeStudent"></select>
+<label>Fees ka Month</label><input type="month" id="feeMonth">
+<label>Received Amount (Rs.)</label><input type="number" id="amount" min="1" placeholder="Misal: 1000">
+<label>Payment Date</label><input type="date" id="paymentDate">
+<label>Note (Optional)</label><input id="paymentNote" placeholder="Cash / Bank / Note">
+<button onclick="addPayment()">Save Payment</button>
 </div>
-<div class="panel"><h2>ماہانہ فیس اسٹیٹس</h2>
-<div class="row"><label>مہینہ</label><input id="feesViewMonth" type="month"></div>
-<div id="feeStatus"></div>
+<div class="card"><h3>Monthly Fees Report</h3>
+<input type="month" id="reportMonth"><div id="feeReport"></div>
 </div>
-<div class="panel"><h2>فیس وصولی کا ریکارڈ</h2><div id="paymentHistory"></div></div>
+<div class="card"><h3>Payment History</h3><div id="history"></div></div>
 </section>
 
-<section id="reports" class="tab hidden">
-<div class="panel"><h2>رپورٹس اور ڈیٹا بیک اپ</h2>
-<p class="muted">بیک اپ فائل اپنے فون میں محفوظ رکھیں۔ فون یا براؤزر تبدیل کرنے سے پہلے بیک اپ بنائیں۔</p>
-<div class="row"><button class="btn primary" id="exportBackup">Backup ڈاؤن لوڈ</button><button class="btn" id="importBtn">Backup بحال کریں</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
-<button class="btn" id="exportCsv">طلبہ کی فیس CSV</button>
-</div>
-<div class="panel"><h2>اہم بات</h2><div class="notice">ڈیٹا اسی موبائل کے براؤزر میں محفوظ رہتا ہے۔ GitHub Pages صرف ایپ کی فائلیں ہوسٹ کرتا ہے، حاضری اور فیس کا ریکارڈ خودکار طور پر کسی دوسرے فون سے Sync نہیں ہوتا۔ باقاعدگی سے Backup بنائیں۔</div></div>
-</section>
+<section id="backup" class="hidden">
+<div class="card"><h3>Data Backup & Restore</h3>
+<p class="note">Apna data safe rakhne ke liye regular backup download karein. Data isi phone ke browser mein save hota hai.</p>
+<button onclick="backup()">Download Backup</button>
+<label>Backup File Restore Karein</label><input type="file" id="backupFile" accept=".json,application/json">
+<button onclick="restore()">Restore Backup</button>
+<button onclick="exportCSV()">Fees CSV Download</button>
+</div></section>
 </main>
 <script src="./app.js"></script>
 </body></html>
