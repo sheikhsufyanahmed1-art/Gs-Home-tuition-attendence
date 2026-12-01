@@ -26,7 +26,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </style>
 </head>
 <body>
-<header><h2>GS Tuition Academy</h2><div>Attendance & Fees Management</div></header>
+<header><h2>GS Tuition Academy</h2><div>Hazri aur Fees ka Record</div></header>
 <main>
 <nav>
 <button onclick="showTab('home')">Dashboard</button>
@@ -41,8 +41,6 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="stat"><small>Total Students</small><strong id="total">0</strong></div>
 <div class="stat"><small>Aaj Present</small><strong id="present">0</strong></div>
 <div class="stat"><small>Aaj Absent</small><strong id="absent">0</strong></div>
-<div class="stat"><small>Is Mahine Fees Received</small><strong id="received">Rs. 0</strong></div>
-<div class="stat"><small>Is Mahine Remaining Fees</small><strong id="remaining">Rs. 0</strong></div>
 </div></div>
 </section>
 
@@ -75,16 +73,17 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <section id="fees" class="hidden">
 <div class="card"><h3>Fees Receive Karein</h3>
 <label>Student Select Karein</label><select id="feeStudent"></select>
-<label>Fees ka Month</label><input type="month" id="feeMonth">
+<label>Yeh Fee Kis Mahine Ki Hai?</label><input type="month" id="feeMonth"><p class="note">Misal: December ki fee January mein mile, to yahan December select karein aur neeche payment ki asal tareekh January wali dalein.</p>
 <label>Received Amount (Rs.)</label><input type="number" id="amount" min="1" placeholder="Misal: 1000">
-<label>Payment Date</label><input type="date" id="paymentDate">
+<label>Fee Kis Tareekh Ko Mili?</label><input type="date" id="paymentDate">
 <label>Note (Optional)</label><input id="paymentNote" placeholder="Cash / Bank / Note">
 <button onclick="addPayment()">Save Payment</button>
 </div>
-<div class="card"><h3>Monthly Fees Report</h3>
-<input type="month" id="reportMonth"><div id="feeReport"></div>
+<div class="card"><h3>Mahine Ki Fees ka Hisab</h3>
+<label>Kis Mahine Ka Hisab Dekhna Hai?</label><input type="month" id="reportMonth">
+<div class="grid"><div class="stat"><small>Total Fees</small><strong id="feeExpected">Rs. 0</strong></div><div class="stat"><small>Wasool Shuda Fees</small><strong id="feeReceived">Rs. 0</strong></div><div class="stat"><small>Baqaya Fees</small><strong id="feeRemaining">Rs. 0</strong></div></div><div id="feeReport"></div>
 </div>
-<div class="card"><h3>Payment History</h3><div id="history"></div></div>
+<div class="card"><h3>Fees Jama Karne Ki History</h3><div id="history"></div></div>
 </section>
 
 <section id="backup" class="hidden">
