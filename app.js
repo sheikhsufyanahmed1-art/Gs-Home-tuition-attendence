@@ -2,7 +2,8 @@
 const KEY='gs_tuition_data_v2';
 let data=JSON.parse(localStorage.getItem(KEY)||'{"students":[],"attendance":[],"payments":[]}');
 const $=id=>document.getElementById(id);
-const today=new Date().toLocaleDateString('en-CA');
+const now=new Date();
+const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 const thisMonth=today.slice(0,7);
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 function money(n){return 'Rs. '+Number(n||0).toLocaleString('en-PK')}
@@ -39,9 +40,6 @@ function render(){
  const todays=att.filter(a=>a.date===today);
  $('present').textContent=todays.filter(a=>a.status==='Present').length;
  $('absent').textContent=todays.filter(a=>a.status==='Absent').length;
- const currentPaid=payments.filter(p=>p.month===thisMonth).reduce((n,p)=>n+p.amount,0);
- const expected=students.reduce((n,s)=>n+s.fee,0);
- $('received').textContent=money(currentPaid);$('remaining').textContent=money(Math.max(0,expected-currentPaid));
  $('studentList').innerHTML=students.length?students.map(s=>`<div class="student"><b>${safe(s.name)}</b><br>Monthly Fees: ${money(s.fee)} ${s.note?' | '+safe(s.note):''}<br><button class="red" onclick="deleteStudent(${s.id})">Delete Student</button></div>`).join(''):'Abhi koi student add nahi hua.';
  const opts=students.map(s=>`<option value="${s.id}">${safe(s.name)}</option>`).join('');
  const oldA=$('attendanceStudent').value,oldF=$('feeStudent').value;
@@ -49,10 +47,14 @@ function render(){
  if(students.some(s=>String(s.id)===oldA))$('attendanceStudent').value=oldA;
  if(students.some(s=>String(s.id)===oldF))$('feeStudent').value=oldF;
  const month=$('reportMonth').value||thisMonth;
- $('feeReport').innerHTML=students.length?`<table><tr><th>Student</th><th>Monthly Fee</th><th>Paid</th><th>Remaining</th><th>Status</th></tr>${students.map(s=>{
- const paid=payments.filter(p=>p.studentId===s.id&&p.month===month).reduce((n,p)=>n+p.amount,0),due=Math.max(0,s.fee-paid),status=due===0?'Paid':paid>0?'Partial':'Unpaid';
+ const totalExpected=students.reduce((n,s)=>n+Number(s.fee||0),0);
+ const totalPaid=payments.filter(p=>p.month===month).reduce((n,p)=>n+Number(p.amount||0),0);
+ const totalDue=students.reduce((n,s)=>n+Math.max(0,Number(s.fee||0)-payments.filter(p=>p.studentId===s.id&&p.month===month).reduce((a,p)=>a+Number(p.amount||0),0)),0);
+ $('feeExpected').textContent=money(totalExpected);$('feeReceived').textContent=money(totalPaid);$('feeRemaining').textContent=money(totalDue);
+ $('feeReport').innerHTML=students.length?`<h4>${safe(month)} ka Student-wise Fees Record</h4><table><tr><th>Student</th><th>Mahina Fee</th><th>Jama</th><th>Baqaya</th><th>Haalat</th></tr>${students.map(s=>{
+ const paid=payments.filter(p=>p.studentId===s.id&&p.month===month).reduce((n,p)=>n+Number(p.amount||0),0),due=Math.max(0,Number(s.fee||0)-paid),status=due===0?'Mukammal':paid>0?'Kuch Jama':'Baqaya';
  return `<tr><td>${safe(s.name)}</td><td>${money(s.fee)}</td><td>${money(paid)}</td><td>${money(due)}</td><td>${status}</td></tr>`}).join('')}</table>`:'Pehle students add karein.';
- $('history').innerHTML=payments.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{let s=students.find(x=>x.id===p.studentId);return `<p>${safe(s?.name||'Deleted Student')} — ${money(p.amount)} — ${p.month} — ${p.date} <button class="red" onclick="deletePayment(${p.id})">Delete</button></p>`}).join('')||'Abhi koi payment record nahi.';
+ $('history').innerHTML=payments.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{let s=students.find(x=>x.id===p.studentId);return `<p><b>${safe(s?.name||'Deleted Student')}</b><br>Fee ka mahina: ${safe(p.month)} | Mili: ${money(p.amount)}<br>Milne ki tareekh: ${safe(p.date)} ${p.note?'| '+safe(p.note):''} <button class="red" onclick="deletePayment(${p.id})">Delete</button></p>`}).join('')||'Abhi koi payment record nahi.';
  renderCalendar();renderDayList();
 }
 function renderCalendar(){
@@ -73,3 +75,4 @@ $('attendanceDate').value=today;$('paymentDate').value=today;$('feeMonth').value
 $('reportMonth').onchange=render;$('calendarMonth').onchange=renderCalendar;$('attendanceDate').onchange=renderDayList;
 if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 render();
+  
