@@ -1,5 +1,6 @@
 // GS Tuition Academy - Roman Urdu App
 const KEY='gs_tuition_data_v2';
+let currentUser = null; // declared before the first render/save call
 let data=JSON.parse(localStorage.getItem(KEY)||'{"students":[],"attendance":[],"payments":[]}');
 const $=id=>document.getElementById(id);
 const now=new Date();
@@ -75,4 +76,123 @@ $('attendanceDate').value=today;$('paymentDate').value=today;$('feeMonth').value
 $('reportMonth').onchange=render;$('calendarMonth').onchange=renderCalendar;$('attendanceDate').onchange=renderDayList;
 if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 render();
-  
+
+// ---------- SUPABASE CLOUD + OFFLINE SYNC ----------
+// Publishable key is intended for browser use. Row Level Security protects user data.
+const SUPABASE_URL = 'https://vflegibbdxcfpdpinneg.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Lz98kLacLEGJKfGoecQhBQ_uRLbV_eb';
+const cloud = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+  : null;
+const DELETE_KEY = 'gs_tuition_cloud_deletes_v1';
+let pendingDeletes = JSON.parse(localStorage.getItem(DELETE_KEY) || '{"students":[],"attendance":[],"payments":[]}');
+let syncing = false;
+let syncTimer = null;
+
+function saveDeletes(){ localStorage.setItem(DELETE_KEY, JSON.stringify(pendingDeletes)); }
+function setCloudStatus(message){ const el=$('cloudStatus'); if(el) el.textContent=message; }
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(data));
+  if(currentUser) scheduleCloudSync();
+}
+function scheduleCloudSync(){
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>syncNow(),1200);
+}
+function mergeById(localRows, cloudRows){
+  const map=new Map();
+  cloudRows.forEach(x=>map.set(Number(x.id),x));
+  localRows.forEach(x=>map.set(Number(x.id),x)); // current device changes take priority
+  return [...map.values()];
+}
+async function signUpCloud(){
+  if(!cloud){alert('Supabase library load nahi hui. Internet check karke page refresh karein.');return;}
+  const email=$('authEmail').value.trim(),password=$('authPassword').value;
+  if(!email||password.length<6){alert('Valid email aur kam az kam 6 characters ka password enter karein.');return;}
+  setCloudStatus('Account ban raha hai...');
+  const {data:result,error}=await cloud.auth.signUp({email,password});
+  if(error){setCloudStatus('Masla: '+error.message);return;}
+  if(result.session){currentUser=result.user;setCloudStatus('Account ban gaya. Cloud sync shuru ho raha hai...');await syncNow();}
+  else setCloudStatus('Account request ho gayi. Email inbox mein verification link check karein, phir login karein.');
+}
+async function signInCloud(){
+  if(!cloud){alert('Supabase library load nahi hui. Internet check karke page refresh karein.');return;}
+  const email=$('authEmail').value.trim(),password=$('authPassword').value;
+  if(!email||!password){alert('Email aur password enter karein.');return;}
+  setCloudStatus('Login ho raha hai...');
+  const {data:result,error}=await cloud.auth.signInWithPassword({email,password});
+  if(error){setCloudStatus('Login ka masla: '+error.message);return;}
+  currentUser=result.user;setCloudStatus('Login ho gaya. Cloud data load ho raha hai...');await syncNow(true);
+}
+async function signOutCloud(){
+  if(!cloud)return;
+  const {error}=await cloud.auth.signOut();
+  if(error){setCloudStatus('Logout ka masla: '+error.message);return;}
+  currentUser=null;setCloudStatus('Logout ho gaya. App ab bhi is phone par offline chalegi.');
+}
+async function syncNow(initial=false){
+  if(!cloud||!currentUser||syncing)return;
+  if(!navigator.onLine){setCloudStatus('Internet nahi hai. Data phone par safe hai; internet aane par sync hoga.');return;}
+  syncing=true;setCloudStatus('Cloud ke sath sync ho raha hai...');
+  try{
+    const [sr,ar,pr]=await Promise.all([
+      cloud.from('students').select('*'),
+      cloud.from('attendance').select('*'),
+      cloud.from('fee_payments').select('*')
+    ]);
+    const err=sr.error||ar.error||pr.error;if(err)throw err;
+    const remoteStudents=sr.data.map(x=>({id:Number(x.id),name:x.name,fee:Number(x.monthly_fee||0),note:x.note||''}));
+    const remoteAttendance=ar.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),date:x.attendance_date,status:x.status}));
+    const remotePayments=pr.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),month:String(x.fee_month).slice(0,7),amount:Number(x.amount),date:x.paid_on,note:x.note||''}));
+    data.students=mergeById(data.students,remoteStudents);
+    data.attendance=mergeById(data.attendance,remoteAttendance);
+    data.payments=mergeById(data.payments,remotePayments);
+    // Keep only attendance entries matching latest local value for each student/date.
+    const latestAttendance=new Map();data.attendance.forEach(a=>latestAttendance.set(a.studentId+'|'+a.date,a));data.attendance=[...latestAttendance.values()];
+    localStorage.setItem(KEY,JSON.stringify(data));
+
+    // Process offline deletions first.
+    for(const id of pendingDeletes.payments) { const r=await cloud.from('fee_payments').delete().eq('id',id); if(r.error)throw r.error; }
+    for(const id of pendingDeletes.attendance) { const r=await cloud.from('attendance').delete().eq('id',id); if(r.error)throw r.error; }
+    for(const id of pendingDeletes.students) { const r=await cloud.from('students').delete().eq('id',id); if(r.error)throw r.error; }
+    pendingDeletes={students:[],attendance:[],payments:[]};saveDeletes();
+
+    const uid=currentUser.id;
+    if(data.students.length){const rows=data.students.map(s=>({id:Number(s.id),owner_id:uid,name:s.name,monthly_fee:Number(s.fee||0),note:s.note||null}));const r=await cloud.from('students').upsert(rows,{onConflict:'id'});if(r.error)throw r.error;}
+    if(data.attendance.length){
+      const rows=data.attendance.map(a=>({id:Number(a.id),owner_id:uid,student_id:Number(a.studentId),attendance_date:a.date,status:a.status}));
+      // Existing unique constraint is student_id + attendance_date.
+      const r=await cloud.from('attendance').upsert(rows,{onConflict:'student_id,attendance_date'});if(r.error)throw r.error;
+    }
+    if(data.payments.length){const rows=data.payments.map(p=>({id:Number(p.id),owner_id:uid,student_id:Number(p.studentId),fee_month:p.month+'-01',paid_on:p.date,amount:Number(p.amount),note:p.note||null}));const r=await cloud.from('fee_payments').upsert(rows,{onConflict:'id'});if(r.error)throw r.error;}
+    // Pull again to capture server-assigned ids after attendance upserts.
+    const [a2,p2]=await Promise.all([cloud.from('attendance').select('*'),cloud.from('fee_payments').select('*')]);
+    if(a2.error)throw a2.error;if(p2.error)throw p2.error;
+    data.attendance=a2.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),date:x.attendance_date,status:x.status}));
+    data.payments=p2.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),month:String(x.fee_month).slice(0,7),amount:Number(x.amount),date:x.paid_on,note:x.note||''}));
+    localStorage.setItem(KEY,JSON.stringify(data));render();
+    setCloudStatus('Cloud sync mukammal. Aapka data online save hai.');
+  }catch(e){setCloudStatus('Sync nahi ho saka: '+(e.message||'Database error')+'. Data phone par save hai.');}
+  finally{syncing=false;}
+}
+
+// Track deletions so they also reach the cloud after an offline period.
+const originalDeleteStudent=deleteStudent;
+deleteStudent=function(id){if(!confirm('Kya aap is student ko aur uska attendance/fees record delete karna chahte hain?'))return;pendingDeletes.students.push(Number(id));saveDeletes();data.students=data.students.filter(s=>s.id!==id);data.attendance=data.attendance.filter(a=>a.studentId!==id);data.payments=data.payments.filter(p=>p.studentId!==id);save();render();};
+const originalDeletePayment=deletePayment;
+deletePayment=function(id){if(confirm('Is payment ko delete karna hai?')){pendingDeletes.payments.push(Number(id));saveDeletes();data.payments=data.payments.filter(p=>p.id!==id);save();render();}};
+const originalMarkAttendance=markAttendance;
+markAttendance=function(status){const studentId=Number($('attendanceStudent').value),date=$('attendanceDate').value;const old=data.attendance.find(a=>a.studentId===studentId&&a.date===date);if(old)pendingDeletes.attendance.push(Number(old.id));saveDeletes();originalMarkAttendance(status);};
+
+if(cloud){
+  cloud.auth.getSession().then(({data:result})=>{
+    if(result.session){currentUser=result.session.user;setCloudStatus('Login active. Cloud sync check ho raha hai...');syncNow(true);}
+    else setCloudStatus('Cloud login nahi hai. App offline use ho sakti hai.');
+  });
+  cloud.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_IN'&&session){currentUser=session.user;setCloudStatus('Login active.');setTimeout(()=>syncNow(true),0);}
+    if(event==='SIGNED_OUT'){currentUser=null;setCloudStatus('Logout ho gaya. Local data phone par rahega.');}
+  });
+}
+window.addEventListener('online',()=>{if(currentUser)syncNow();});
+window.addEventListener('offline',()=>setCloudStatus('Internet band hai. Data phone par save ho raha hai.')); 

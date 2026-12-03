@@ -36,6 +36,18 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <button onclick="showTab('backup')">Backup</button>
 </nav>
 
+<section id="account">
+<div class="card">
+<h3>Cloud Account / Online Backup</h3>
+<p class="note">Apne email aur password se account banayein ya login karein. Login ke baad internet milne par data cloud ke sath sync hoga.</p>
+<label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="Apna email">
+<label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Kam az kam 6 characters">
+<div class="row"><button class="green" onclick="signUpCloud()">Naya Account Banayein</button><button onclick="signInCloud()">Login</button></div>
+<div class="row" style="margin-top:8px"><button class="red" onclick="signOutCloud()">Logout</button><button onclick="syncNow()">Abhi Sync Karein</button></div>
+<p id="cloudStatus" class="note">Cloud account login nahi hai. App filhal is phone par offline save kar rahi hai.</p>
+</div>
+</section>
+
 <section id="home">
 <div class="card"><h3>Aaj ka Dashboard</h3><div class="grid">
 <div class="stat"><small>Total Students</small><strong id="total">0</strong></div>
@@ -95,5 +107,6 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <button onclick="exportCSV()">Fees CSV Download</button>
 </div></section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./app.js"></script>
 </body></html>
