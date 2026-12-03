@@ -9,7 +9,21 @@ const thisMonth=today.slice(0,7);
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
 function money(n){return 'Rs. '+Number(n||0).toLocaleString('en-PK')}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showTab(id){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');render()}
+function validId(value){const n=Number(value);return Number.isSafeInteger(n)&&n>0?n:null}
+function makeLocalId(){return Date.now()+Math.floor(Math.random()*100000)+1}
+function normalizeLocalData(input){
+ const d={students:Array.isArray(input?.students)?input.students:[],attendance:Array.isArray(input?.attendance)?input.attendance:[],payments:Array.isArray(input?.payments)?input.payments:[]};
+ const invalidGroups=new Map();
+ d.students.forEach((student,index)=>{const key=String(student.id);if(validId(student.id)===null){if(!invalidGroups.has(key))invalidGroups.set(key,[]);invalidGroups.get(key).push({student,index,newId:makeLocalId()});}});
+ const uniqueRemap=new Map();
+ for(const [oldKey,items] of invalidGroups){if(items.length===1)uniqueRemap.set(oldKey,items[0].newId);}
+ d.students=d.students.map(student=>({...student,id:validId(student.id)??(uniqueRemap.get(String(student.id))??makeLocalId()),fee:Number(student.fee||0),note:student.note||''}));
+ d.attendance=d.attendance.map(a=>{const old=String(a.studentId);return {...a,studentId:validId(a.studentId)??uniqueRemap.get(old)??a.studentId,date:String(a.date||'')};});
+ d.payments=d.payments.map(p=>{const old=String(p.studentId);return {...p,id:validId(p.id)??makeLocalId(),studentId:validId(p.studentId)??uniqueRemap.get(old)??p.studentId,amount:Number(p.amount||0)};});
+ return d;
+}
+data=normalizeLocalData(data);
+function showTab(id){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));render()}
 function addStudent(){
  const name=$('name').value.trim(),fee=Number($('monthlyFee').value),note=$('studentNote').value.trim();
  if(!name||$('monthlyFee').value===''||fee<0){alert('Student ka naam aur monthly fees sahi enter karein.');return}
@@ -28,6 +42,16 @@ function markAttendance(status){
  data.attendance=data.attendance.filter(a=>!(a.studentId===studentId&&a.date===date));
  data.attendance.push({studentId,date,status});save();render();alert('Attendance save ho gayi!');
 }
+function presentAll(){
+ const date=$('attendanceDate').value;
+ if(!date){alert('Pehle date select karein.');return;}
+ if(!data.students.length){alert('Pehle students add karein.');return;}
+ if(!confirm(`${date} ke liye tamam ${data.students.length} students ko Present mark karna hai?`))return;
+ const ids=new Set(data.students.map(s=>Number(s.id)));
+ data.attendance=data.attendance.filter(a=>!(a.date===date&&ids.has(Number(a.studentId))));
+ data.students.forEach(student=>data.attendance.push({studentId:Number(student.id),date,status:'Present'}));
+ save();render();alert('Selected date ke tamam students Present mark ho gaye!');
+}
 function addPayment(){
  const studentId=Number($('feeStudent').value),month=$('feeMonth').value,amount=Number($('amount').value),date=$('paymentDate').value,note=$('paymentNote').value.trim();
  if(!studentId||!month||amount<=0||!date){alert('Student, month, amount aur date sahi enter karein.');return}
@@ -36,7 +60,7 @@ function addPayment(){
 }
 function deletePayment(id){if(confirm('Is payment ko delete karna hai?')){data.payments=data.payments.filter(p=>p.id!==id);save();render()}}
 function render(){
- save();const students=data.students,payments=data.payments,att=data.attendance;
+ const students=data.students,payments=data.payments,att=data.attendance;
  $('total').textContent=students.length;
  const todays=att.filter(a=>a.date===today);
  $('present').textContent=todays.filter(a=>a.status==='Present').length;
@@ -63,13 +87,13 @@ function renderCalendar(){
  const [y,m]=value.split('-').map(Number),offset=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();
  let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="note">${x}</div>`).join('');
  for(let i=0;i<offset;i++)html+='<div></div>';
- for(let d=1;d<=days;d++){const date=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const count=data.attendance.filter(a=>a.date===date).length;html+=`<button class="day" onclick="selectAttendanceDate('${date}')">${d}${count?' •':''}</button>`}
+ for(let d=1;d<=days;d++){const date=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const count=data.attendance.filter(a=>a.date===date).length;const selected=$('attendanceDate').value===date;html+=`<button class="day ${count?'has-record':''} ${selected?'selected':''}" onclick="selectAttendanceDate('${date}')">${d}${count?' •':''}</button>`}
  $('calendar').innerHTML=html;
 }
 function selectAttendanceDate(date){$('attendanceDate').value=date;renderDayList()}
-function renderDayList(){const date=$('attendanceDate').value;const list=data.attendance.filter(a=>a.date===date);$('dayList').innerHTML=data.students.map(s=>{const a=list.find(x=>x.studentId===s.id);return `<p>${safe(s.name)}: <b>${a?a.status:'Not Marked'}</b></p>`}).join('')||'Abhi students add nahi huay.'}
+function renderDayList(){const date=$('attendanceDate').value;const list=data.attendance.filter(a=>a.date===date);const counts={Present:list.filter(a=>a.status==='Present').length,Absent:list.filter(a=>a.status==='Absent').length,Leave:list.filter(a=>a.status==='Leave').length};const summary=$('daySummary');if(summary)summary.textContent=`P ${counts.Present} · A ${counts.Absent} · L ${counts.Leave}`;$('dayList').innerHTML=data.students.map(s=>{const a=list.find(x=>Number(x.studentId)===Number(s.id));const status=a?a.status:'Not Marked';return `<p class="student">${safe(s.name)} <span style="float:right;font-weight:700;color:${status==='Present'?'#16865f':status==='Absent'?'#c64b4b':status==='Leave'?'#b7791f':'#63788a'}">${status}</span></p>`}).join('')||'Abhi students add nahi huay.'}
 function backup(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});download(blob,'GS-Tuition-Backup.json')}
-function restore(){const f=$('backupFile').files[0];if(!f){alert('Backup file select karein.');return}const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.students)||!Array.isArray(d.attendance)||!Array.isArray(d.payments))throw 0;if(!confirm('Maujooda data replace ho jayega. Continue?'))return;data=d;save();render();alert('Backup restore ho gaya!')}catch{alert('Backup file valid nahi hai.')}};r.readAsText(f)}
+function restore(){const f=$('backupFile').files[0];if(!f){alert('Backup file select karein.');return}const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.students)||!Array.isArray(d.attendance)||!Array.isArray(d.payments))throw 0;if(!confirm('Maujooda data replace ho jayega. Continue?'))return;data=normalizeLocalData(d);save();render();alert('Backup restore ho gaya!')}catch{alert('Backup file valid nahi hai.')}};r.readAsText(f)}
 function exportCSV(){const rows=[['Student','Monthly Fee','Month','Paid','Remaining']];const months=[...new Set(data.payments.map(p=>p.month))];data.students.forEach(s=>(months.length?months:[thisMonth]).forEach(m=>{const paid=data.payments.filter(p=>p.studentId===s.id&&p.month===m).reduce((n,p)=>n+p.amount,0);rows.push([s.name,s.fee,m,paid,Math.max(0,s.fee-paid)])}));const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'GS-Tuition-Fees.csv')}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('attendanceDate').value=today;$('paymentDate').value=today;$('feeMonth').value=thisMonth;$('reportMonth').value=thisMonth;$('calendarMonth').value=thisMonth;
@@ -86,6 +110,7 @@ const cloud = (window.supabase && window.supabase.createClient)
   : null;
 const DELETE_KEY = 'gs_tuition_cloud_deletes_v1';
 let pendingDeletes = JSON.parse(localStorage.getItem(DELETE_KEY) || '{"students":[],"attendance":[],"payments":[]}');
+pendingDeletes={students:(pendingDeletes.students||[]).map(Number).filter(n=>Number.isSafeInteger(n)&&n>0),attendance:(pendingDeletes.attendance||[]).map(Number).filter(n=>Number.isSafeInteger(n)&&n>0),payments:(pendingDeletes.payments||[]).map(Number).filter(n=>Number.isSafeInteger(n)&&n>0)};
 let syncing = false;
 let syncTimer = null;
 
@@ -101,8 +126,20 @@ function scheduleCloudSync(){
 }
 function mergeById(localRows, cloudRows){
   const map=new Map();
-  cloudRows.forEach(x=>map.set(Number(x.id),x));
-  localRows.forEach(x=>map.set(Number(x.id),x)); // current device changes take priority
+  cloudRows.forEach(x=>{ const id=validId(x.id); if(id!==null) map.set(id,{...x,id}); });
+  localRows.forEach(x=>{ const id=validId(x.id); if(id!==null) map.set(id,{...x,id}); }); // current device changes take priority
+  return [...map.values()];
+}
+// Attendance has no local numeric ID. Its stable identity is student + date.
+function mergeAttendance(localRows, cloudRows){
+  const map=new Map();
+  const put=(a)=>{
+    const studentId=Number(a.studentId), date=String(a.date||'');
+    if(!Number.isFinite(studentId)||studentId<=0||!date) return;
+    map.set(studentId+'|'+date,{...(map.get(studentId+'|'+date)||{}),...a,studentId,date});
+  };
+  cloudRows.forEach(put);
+  localRows.forEach(put); // local changes take priority for the same student/date
   return [...map.values()];
 }
 async function signUpCloud(){
@@ -145,26 +182,28 @@ async function syncNow(initial=false){
     const remoteAttendance=ar.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),date:x.attendance_date,status:x.status}));
     const remotePayments=pr.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),month:String(x.fee_month).slice(0,7),amount:Number(x.amount),date:x.paid_on,note:x.note||''}));
     data.students=mergeById(data.students,remoteStudents);
-    data.attendance=mergeById(data.attendance,remoteAttendance);
+    data.attendance=mergeAttendance(data.attendance,remoteAttendance);
     data.payments=mergeById(data.payments,remotePayments);
-    // Keep only attendance entries matching latest local value for each student/date.
-    const latestAttendance=new Map();data.attendance.forEach(a=>latestAttendance.set(a.studentId+'|'+a.date,a));data.attendance=[...latestAttendance.values()];
     localStorage.setItem(KEY,JSON.stringify(data));
 
     // Process offline deletions first.
-    for(const id of pendingDeletes.payments) { const r=await cloud.from('fee_payments').delete().eq('id',id); if(r.error)throw r.error; }
-    for(const id of pendingDeletes.attendance) { const r=await cloud.from('attendance').delete().eq('id',id); if(r.error)throw r.error; }
-    for(const id of pendingDeletes.students) { const r=await cloud.from('students').delete().eq('id',id); if(r.error)throw r.error; }
+    // Ignore invalid legacy deletion IDs (e.g. null/NaN from older attendance code).
+    for(const id of pendingDeletes.payments.filter(Number.isSafeInteger)) { const r=await cloud.from('fee_payments').delete().eq('id',id); if(r.error)throw r.error; }
+    for(const id of pendingDeletes.attendance.filter(Number.isSafeInteger)) { const r=await cloud.from('attendance').delete().eq('id',id); if(r.error)throw r.error; }
+    for(const id of pendingDeletes.students.filter(Number.isSafeInteger)) { const r=await cloud.from('students').delete().eq('id',id); if(r.error)throw r.error; }
     pendingDeletes={students:[],attendance:[],payments:[]};saveDeletes();
 
     const uid=currentUser.id;
-    if(data.students.length){const rows=data.students.map(s=>({id:Number(s.id),owner_id:uid,name:s.name,monthly_fee:Number(s.fee||0),note:s.note||null}));const r=await cloud.from('students').upsert(rows,{onConflict:'id'});if(r.error)throw r.error;}
+    if(data.students.length){const rows=data.students.map(s=>{const id=validId(s.id);if(id===null)throw new Error('Student ID invalid hai. Pehle Backup download karein.');return {id,owner_id:uid,name:s.name,monthly_fee:Number(s.fee||0),note:s.note||null};});const r=await cloud.from('students').upsert(rows,{onConflict:'id'});if(r.error)throw r.error;}
     if(data.attendance.length){
-      const rows=data.attendance.map(a=>({id:Number(a.id),owner_id:uid,student_id:Number(a.studentId),attendance_date:a.date,status:a.status}));
+      const rows=data.attendance
+        .filter(a=>Number.isFinite(Number(a.studentId))&&Number(a.studentId)>0&&a.date&&['Present','Absent','Leave'].includes(a.status))
+        .map(a=>({owner_id:uid,student_id:Number(a.studentId),attendance_date:a.date,status:a.status}));
+      // Do NOT send a local id: Supabase generates the BIGINT ID.
       // Existing unique constraint is student_id + attendance_date.
       const r=await cloud.from('attendance').upsert(rows,{onConflict:'student_id,attendance_date'});if(r.error)throw r.error;
     }
-    if(data.payments.length){const rows=data.payments.map(p=>({id:Number(p.id),owner_id:uid,student_id:Number(p.studentId),fee_month:p.month+'-01',paid_on:p.date,amount:Number(p.amount),note:p.note||null}));const r=await cloud.from('fee_payments').upsert(rows,{onConflict:'id'});if(r.error)throw r.error;}
+    if(data.payments.length){const rows=data.payments.map(p=>{const id=validId(p.id),studentId=validId(p.studentId);if(id===null||studentId===null)throw new Error('Fee record ki ID invalid hai. Local backup safe rakhein.');return {id,owner_id:uid,student_id:studentId,fee_month:p.month+'-01',paid_on:p.date,amount:Number(p.amount),note:p.note||null};});const r=await cloud.from('fee_payments').upsert(rows,{onConflict:'id'});if(r.error)throw r.error;}
     // Pull again to capture server-assigned ids after attendance upserts.
     const [a2,p2]=await Promise.all([cloud.from('attendance').select('*'),cloud.from('fee_payments').select('*')]);
     if(a2.error)throw a2.error;if(p2.error)throw p2.error;
@@ -182,7 +221,8 @@ deleteStudent=function(id){if(!confirm('Kya aap is student ko aur uska attendanc
 const originalDeletePayment=deletePayment;
 deletePayment=function(id){if(confirm('Is payment ko delete karna hai?')){pendingDeletes.payments.push(Number(id));saveDeletes();data.payments=data.payments.filter(p=>p.id!==id);save();render();}};
 const originalMarkAttendance=markAttendance;
-markAttendance=function(status){const studentId=Number($('attendanceStudent').value),date=$('attendanceDate').value;const old=data.attendance.find(a=>a.studentId===studentId&&a.date===date);if(old)pendingDeletes.attendance.push(Number(old.id));saveDeletes();originalMarkAttendance(status);};
+// Re-marking one date updates that date only. Do not queue a delete by a missing local ID.
+markAttendance=function(status){originalMarkAttendance(status);};
 
 if(cloud){
   cloud.auth.getSession().then(({data:result})=>{

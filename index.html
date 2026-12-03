@@ -7,26 +7,28 @@
 <title>GS Tuition Academy</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#172536;font-family:Arial,sans-serif}
-header{background:#123b68;color:white;text-align:center;padding:18px}
-main{max-width:900px;margin:auto;padding:14px}
-nav{display:flex;gap:6px;overflow:auto;margin-bottom:14px}
-button{border:0;border-radius:8px;padding:10px 12px;background:#123b68;color:white;font-weight:600;cursor:pointer}
-nav button{white-space:nowrap}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px #0000000b}
-input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 12px;font-size:15px}
-label{font-weight:bold;font-size:14px}.hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{background:#edf3f9;padding:12px;border-radius:9px}
-.stat small{display:block;color:#64748b}.stat strong{font-size:20px}
-.row{display:flex;gap:6px;flex-wrap:wrap}.row button{flex:1}
-.green{background:#16834b}.red{background:#c0392b}.orange{background:#a66a00}
-.student{padding:10px 0;border-bottom:1px solid #e2e8f0}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #e2e8f0}
-.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.day{padding:9px 2px;background:#e7eef6;color:#123b68}
-.note{font-size:12px;color:#64748b;line-height:1.5}
+:root{--navy:#102a43;--blue:#176b87;--teal:#0f9d8a;--bg:#eef4f8;--ink:#183247;--muted:#63788a;--line:#dce7ee;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#102a43,#176b87 65%,#0f9d8a);color:#fff;padding:24px 16px 28px;text-align:left;border-radius:0 0 24px 24px;box-shadow:0 8px 24px #102a4326}
+header .brand{max-width:920px;margin:auto}header h2{font-size:24px;margin:0 0 5px;letter-spacing:.2px}header div{opacity:.88;font-size:14px}
+main{max-width:920px;margin:0 auto;padding:14px 14px 40px}
+nav{display:flex;gap:8px;overflow:auto;padding:8px 2px 14px;position:sticky;top:0;background:var(--bg);z-index:5}
+button{border:0;border-radius:11px;padding:11px 14px;background:var(--blue);color:white;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 5px #102a4318;transition:transform .12s,filter .12s}
+button:active{transform:scale(.98)}button:hover{filter:brightness(1.06)}nav button{white-space:nowrap;background:#fff;color:#36566c;border:1px solid var(--line);box-shadow:none}nav button:focus,nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card{background:var(--white);border:1px solid #e2ebf1;border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 5px 18px #1832470a}
+.card h3{margin:0 0 14px;font-size:18px;color:var(--navy)}.card h4{color:var(--navy)}
+input,select{width:100%;padding:12px 13px;border:1px solid #cbd9e3;border-radius:11px;margin:7px 0 14px;font-size:15px;background:#fbfdff;color:var(--ink)}input:focus,select:focus{outline:2px solid #80cbc4;border-color:var(--teal)}
+label{font-weight:700;font-size:13px;color:#36566c}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{background:linear-gradient(145deg,#f2f8fb,#e8f4f3);padding:14px;border-radius:14px;border:1px solid #e0edf0}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;color:var(--navy);margin-top:5px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1;min-width:115px}.green{background:#16865f}.red{background:#c64b4b}.orange{background:#b7791f}.teal{background:var(--teal)}.soft{background:#e9f5f4;color:#11675e;box-shadow:none;border:1px solid #c8e7e2}
+.student{padding:13px 0;border-bottom:1px solid var(--line)}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}th{color:#49677a;background:#f5f9fb}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{padding:10px 2px;background:#eaf2f7;color:#174b68;box-shadow:none;border:1px solid #d8e5ec}.day.has-record{background:#d9f2eb;border-color:#9bd8c9;color:#12644f}.day.selected{outline:2px solid var(--teal)}
+.note{font-size:12px;color:var(--muted);line-height:1.55}.statusline{padding:11px 12px;border-radius:11px;background:#f0f6f9;border:1px solid var(--line)}.action-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){header{padding:20px 15px 24px}header h2{font-size:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:21px}.card{padding:14px;border-radius:15px}button{padding:11px 12px}}
 </style>
 </head>
 <body>
-<header><h2>GS Tuition Academy</h2><div>Hazri aur Fees ka Record</div></header>
+<header><div class="brand"><h2>GS Tuition Academy</h2><div>Hazri aur Fees ka Record · Offline + Cloud Backup</div></div></header>
 <main>
 <nav>
 <button onclick="showTab('home')">Dashboard</button>
@@ -74,12 +76,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <button class="green" onclick="markAttendance('Present')">Present</button>
 <button class="red" onclick="markAttendance('Absent')">Absent</button>
 <button class="orange" onclick="markAttendance('Leave')">Leave</button>
-</div></div>
+</div>
+<div style="margin-top:12px"><button class="teal" style="width:100%" onclick="presentAll()">✓ Sab Students Present Karein (Selected Date)</button><p class="note">Ye button sirf selected date ki attendance update karega. Pichle dinon ka record safe rahega.</p></div>
+</div>
 <div class="card"><h3>Monthly Attendance Calendar</h3>
 <input type="month" id="calendarMonth"><div class="calendar" id="calendar"></div>
 <p class="note">Calendar mein date select karne se attendance date set ho jayegi.</p>
 </div>
-<div class="card"><h3>Selected Date Attendance</h3><div id="dayList"></div></div>
+<div class="card"><div class="action-title"><h3 style="margin:0">Selected Date Attendance</h3><span class="note" id="daySummary"></span></div><div id="dayList"></div></div>
 </section>
 
 <section id="fees" class="hidden">

@@ -1,42 +1,35 @@
-GS Tuition Academy — Offline + Supabase Cloud Sync
+GS TUITION ACADEMY - UPDATED BUILD
 
-Files:
-- index.html
-- app.js
-- sw.js
-- manifest.webmanifest
-- SUPABASE-SETUP.sql
+Is update mein:
+1. Naya mobile-friendly design.
+2. Attendance mein "Sab Students Present Karein" button.
+3. Present All sirf selected date ko update karta hai; pichle dinon ki attendance ko nahi chherhta.
+4. Calendar mein attendance wali dates highlight hoti hain.
+5. BIGINT ID sync safety: null/invalid local IDs ko upload payload mein bhejne se pehle handle kiya jata hai.
+6. Attendance ka har record student + date ke mutabiq alag rehta hai.
+7. Cloud sync ke baad render ki wajah se repeat sync loop nahi chalega.
 
-PEHLE ZAROORI:
-1. Apni current app se JSON Backup download karein.
-2. Supabase project mein pehle banaye gaye students, attendance aur fee_payments tables aur RLS policies rehne dein.
-3. Supabase > SQL Editor > New Query mein SUPABASE-SETUP.sql ka code run karein. Ye students table mein note column add karta hai.
+UPDATE KARNE SE PEHLE:
+- App khol kar Backup tab mein Download Backup zaroor karein.
+- Purana data ya browser storage delete na karein.
+- ZIP extract karein.
+- Is ZIP ke andar ke 6 files (index.html, app.js, sw.js, manifest.webmanifest, SUPABASE-SETUP.sql, README-Roman-Urdu.txt) ko GitHub repository ke ROOT mein upload karein.
+- Purani files ko replace karein. Folder ke andar folder upload na karein.
+- GitHub Pages update hone ke baad app ko internet ke sath open karein; service worker cache version update ho chuka hai.
 
-GITHUB UPDATE:
-1. ZIP extract karein.
-2. GitHub repository ke root mein tamam files upload karke purani files replace karein.
-3. Commit changes karein.
-4. App ko internet ke sath Chrome mein open/refresh karein.
+SUPABASE:
+- Agar students.note column pehle add nahi kiya to Supabase SQL Editor mein SUPABASE-SETUP.sql run karein.
+- SQL file tables ko delete ya reset nahi karti.
 
-ACCOUNT:
-- App mein Cloud Account section mein apna email/password enter karein.
-- Pehli baar Naya Account Banayein dabayein.
-- Agar email verification enabled ho to inbox mein link verify karein, phir Login karein.
-- Login ke baad pehli sync current phone ke local records aur cloud records ko merge karegi.
-- Agli baar isi email/password se login karne par cloud records load honge.
+TEST:
+1. App mein login karein.
+2. Students list check karein.
+3. Attendance tab mein date select karein.
+4. "Sab Students Present Karein" dabayein.
+5. Doosri date select karke attendance mark karein.
+6. Pehli date dobara select karein: pehle din ka record wahan rehna chahiye.
+7. Backup download karke safe rakhein.
+8. Cloud sync ka result status mein check karein.
 
-FEATURES:
-- App offline attendance aur fees entry ke liye localStorage use karti hai.
-- Internet available aur login active hone par data Supabase ke sath sync hota hai.
-- Students, attendance aur fee payments alag tables mein store hote hain.
-- RLS policies har logged-in user ko sirf apna data access karne deti hain.
-- Fee month aur asal payment date alag store hoti hain.
-- Manual JSON backup/restore bhi available hai.
-
-IMPORTANT LIMITS / SAFETY:
-- Pehli baar account login aur cloud data download karne ke liye internet zaroori hai.
-- Offline mein naya data phone par save hota hai; internet aane par sync hota hai.
-- Chrome ka site data clear karne se unsynced local changes delete ho sakti hain. Sync complete hone ka status dekh kar hi site data clear karein; regular JSON backup bhi rakhein.
-- App ko dusre phone par use karne ke liye isi account se login karein.
-- Publishable key browser mein rakhna theek hai; Secret/Service Role key kabhi app mein na daalein aur kisi ko na bhejein.
-- Is app ka cloud sync ek single-user tuition workflow ke liye banaya gaya hai. Ek hi account par multiple devices se ek waqt mein same record edit karne par latest sync ka data jeet sakta hai.
+NOTE:
+Yeh code local static checks se guzra hai, lekin aapke live Supabase project par actual sync ko aapke account se test karna abhi baqi hai. Is liye jab tak app "Cloud sync mukammal" na dikhaye, local backup ko zaroor safe rakhein.
