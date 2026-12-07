@@ -67,10 +67,11 @@ function render(){
  $('absent').textContent=todays.filter(a=>a.status==='Absent').length;
  $('studentList').innerHTML=students.length?students.map(s=>`<div class="student"><b>${safe(s.name)}</b><br>Monthly Fees: ${money(s.fee)} ${s.note?' | '+safe(s.note):''}<br><button class="red" onclick="deleteStudent(${s.id})">Delete Student</button></div>`).join(''):'Abhi koi student add nahi hua.';
  const opts=students.map(s=>`<option value="${s.id}">${safe(s.name)}</option>`).join('');
- const oldA=$('attendanceStudent').value,oldF=$('feeStudent').value;
+ const oldA=$('attendanceStudent').value,oldF=$('feeStudent').value,oldR=$('attendanceReportStudent')?.value||'all';
  $('attendanceStudent').innerHTML=opts;$('feeStudent').innerHTML=opts;
  if(students.some(s=>String(s.id)===oldA))$('attendanceStudent').value=oldA;
  if(students.some(s=>String(s.id)===oldF))$('feeStudent').value=oldF;
+ if($('attendanceReportStudent')){$('attendanceReportStudent').innerHTML='<option value="all">Tamam Students</option>'+opts;if(students.some(s=>String(s.id)===oldR))$('attendanceReportStudent').value=oldR;else $('attendanceReportStudent').value='all';}
  const month=$('reportMonth').value||thisMonth;
  const totalExpected=students.reduce((n,s)=>n+Number(s.fee||0),0);
  const totalPaid=payments.filter(p=>p.month===month).reduce((n,p)=>n+Number(p.amount||0),0);
@@ -80,7 +81,7 @@ function render(){
  const paid=payments.filter(p=>p.studentId===s.id&&p.month===month).reduce((n,p)=>n+Number(p.amount||0),0),due=Math.max(0,Number(s.fee||0)-paid),status=due===0?'Mukammal':paid>0?'Kuch Jama':'Baqaya';
  return `<tr><td>${safe(s.name)}</td><td>${money(s.fee)}</td><td>${money(paid)}</td><td>${money(due)}</td><td>${status}</td></tr>`}).join('')}</table>`:'Pehle students add karein.';
  $('history').innerHTML=payments.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{let s=students.find(x=>x.id===p.studentId);return `<p><b>${safe(s?.name||'Deleted Student')}</b><br>Fee ka mahina: ${safe(p.month)} | Mili: ${money(p.amount)}<br>Milne ki tareekh: ${safe(p.date)} ${p.note?'| '+safe(p.note):''} <button class="red" onclick="deletePayment(${p.id})">Delete</button></p>`}).join('')||'Abhi koi payment record nahi.';
- renderCalendar();renderDayList();
+ renderCalendar();renderDayList();renderAttendanceReport();
 }
 function renderCalendar(){
  const value=$('calendarMonth').value||thisMonth;if(!value)return;
@@ -92,12 +93,33 @@ function renderCalendar(){
 }
 function selectAttendanceDate(date){$('attendanceDate').value=date;renderDayList()}
 function renderDayList(){const date=$('attendanceDate').value;const list=data.attendance.filter(a=>a.date===date);const counts={Present:list.filter(a=>a.status==='Present').length,Absent:list.filter(a=>a.status==='Absent').length,Leave:list.filter(a=>a.status==='Leave').length};const summary=$('daySummary');if(summary)summary.textContent=`P ${counts.Present} · A ${counts.Absent} · L ${counts.Leave}`;$('dayList').innerHTML=data.students.map(s=>{const a=list.find(x=>Number(x.studentId)===Number(s.id));const status=a?a.status:'Not Marked';return `<p class="student">${safe(s.name)} <span style="float:right;font-weight:700;color:${status==='Present'?'#16865f':status==='Absent'?'#c64b4b':status==='Leave'?'#b7791f':'#63788a'}">${status}</span></p>`}).join('')||'Abhi students add nahi huay.'}
+function dateOffset(dateString,days){const d=new Date(dateString+'T12:00:00');d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function setLastSevenDays(){const to=$('attendanceReportTo');const from=$('attendanceReportFrom');to.value=today;from.value=dateOffset(today,-6);renderAttendanceReport()}
+function renderAttendanceReport(){
+ const from=$('attendanceReportFrom')?.value,to=$('attendanceReportTo')?.value,selected=$('attendanceReportStudent')?.value||'all',box=$('attendanceReport');
+ if(!box)return;
+ if(!from||!to||from>to){box.innerHTML='<p class="note">Shuru aur aakhri tareekh sahi select karein.</p>';return;}
+ const students=selected==='all'?data.students:data.students.filter(s=>String(s.id)===String(selected));
+ if(!students.length){box.innerHTML='<p class="note">Is report ke liye student record nahi mila.</p>';return;}
+ const rows=students.map(student=>{
+  const records=data.attendance.filter(a=>Number(a.studentId)===Number(student.id)&&a.date>=from&&a.date<=to);
+  const present=records.filter(a=>a.status==='Present').length;
+  const absent=records.filter(a=>a.status==='Absent').length;
+  const leave=records.filter(a=>a.status==='Leave').length;
+  const marked=present+absent+leave,holidays=absent+leave,rate=marked?Math.round(present/marked*100):0;
+  return {name:student.name,present,absent,leave,holidays,marked,rate};
+ });
+ const totals=rows.reduce((t,r)=>({present:t.present+r.present,absent:t.absent+r.absent,leave:t.leave+r.leave,holidays:t.holidays+r.holidays,marked:t.marked+r.marked}),{present:0,absent:0,leave:0,holidays:0,marked:0});
+ box.innerHTML=`<p class="note"><b>Duration:</b> ${safe(from)} se ${safe(to)}</p><div class="grid"><div class="stat"><small>Present</small><strong>${totals.present}</strong></div><div class="stat"><small>Absent</small><strong>${totals.absent}</strong></div><div class="stat"><small>Kul Chutti (Absent + Leave)</small><strong>${totals.holidays}</strong></div></div><table><tr><th>Student</th><th>Present</th><th>Absent</th><th>Leave</th><th>Kul Chutti</th><th>Hazri %</th></tr>${rows.map(r=>`<tr><td>${safe(r.name)}</td><td>${r.present}</td><td>${r.absent}</td><td>${r.leave}</td><td><b>${r.holidays}</b></td><td>${r.rate}%</td></tr>`).join('')}</table><p class="note">Sirf woh dates count hoti hain jin par Present, Absent ya Leave mark kiya gaya ho. Not Marked dates count nahi hotin.</p>`;
+}
 function backup(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});download(blob,'GS-Tuition-Backup.json')}
 function restore(){const f=$('backupFile').files[0];if(!f){alert('Backup file select karein.');return}const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.students)||!Array.isArray(d.attendance)||!Array.isArray(d.payments))throw 0;if(!confirm('Maujooda data replace ho jayega. Continue?'))return;data=normalizeLocalData(d);save();render();alert('Backup restore ho gaya!')}catch{alert('Backup file valid nahi hai.')}};r.readAsText(f)}
 function exportCSV(){const rows=[['Student','Monthly Fee','Month','Paid','Remaining']];const months=[...new Set(data.payments.map(p=>p.month))];data.students.forEach(s=>(months.length?months:[thisMonth]).forEach(m=>{const paid=data.payments.filter(p=>p.studentId===s.id&&p.month===m).reduce((n,p)=>n+p.amount,0);rows.push([s.name,s.fee,m,paid,Math.max(0,s.fee-paid)])}));const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'GS-Tuition-Fees.csv')}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('attendanceDate').value=today;$('paymentDate').value=today;$('feeMonth').value=thisMonth;$('reportMonth').value=thisMonth;$('calendarMonth').value=thisMonth;
-$('reportMonth').onchange=render;$('calendarMonth').onchange=renderCalendar;$('attendanceDate').onchange=renderDayList;
+$('attendanceReportTo').value=today;$('attendanceReportFrom').value=dateOffset(today,-6);
+$('reportMonth').onchange=render;$('calendarMonth').onchange=renderCalendar;$('attendanceDate').onchange=()=>{renderDayList();renderCalendar()};
+$('attendanceReportStudent').onchange=renderAttendanceReport;$('attendanceReportFrom').onchange=renderAttendanceReport;$('attendanceReportTo').onchange=renderAttendanceReport;
 if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 render();
 

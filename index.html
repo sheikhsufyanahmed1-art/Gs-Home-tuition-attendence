@@ -84,6 +84,17 @@ label{font-weight:700;font-size:13px;color:#36566c}.hidden{display:none!importan
 <p class="note">Calendar mein date select karne se attendance date set ho jayegi.</p>
 </div>
 <div class="card"><div class="action-title"><h3 style="margin:0">Selected Date Attendance</h3><span class="note" id="daySummary"></span></div><div id="dayList"></div></div>
+<div class="card">
+<h3>Weekly / Date-wise Attendance Report</h3>
+<p class="note">Yahan kisi student ki pichle 7 din, ek haftay, ya apni select ki hui dates ki hazri aur chuttiyan check karein.</p>
+<label>Student Select Karein</label><select id="attendanceReportStudent"><option value="all">Tamam Students</option></select>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div><label>Shuru ki Tareekh</label><input type="date" id="attendanceReportFrom"></div>
+<div><label>Aakhri Tareekh</label><input type="date" id="attendanceReportTo"></div>
+</div>
+<div class="row"><button class="teal" onclick="renderAttendanceReport()">Report Dekhein</button><button class="soft" onclick="setLastSevenDays()">Aakhri 7 Din</button></div>
+<div id="attendanceReport" style="overflow-x:auto;margin-top:12px"></div>
+</div>
 </section>
 
 <section id="fees" class="hidden">
