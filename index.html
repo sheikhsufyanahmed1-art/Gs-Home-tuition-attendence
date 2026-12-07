@@ -69,6 +69,7 @@ label{font-weight:700;font-size:13px;color:#36566c}.hidden{display:none!importan
 </section>
 
 <section id="attendance" class="hidden">
+<div class="card"><div class="action-title"><h3 style="margin:0">Attendance</h3><button class="soft" type="button" onclick="document.getElementById('weeklyReportCard').scrollIntoView({behavior:'smooth',block:'start'})">Weekly Report Dekhein</button></div><p class="note">Hazri lagayein ya neeche weekly report mein chuttiyon ka hisaab dekhein.</p></div>
 <div class="card"><h3>Attendance Lagayein</h3>
 <label>Student Select Karein</label><select id="attendanceStudent"></select>
 <label>Date</label><input type="date" id="attendanceDate">
@@ -84,7 +85,7 @@ label{font-weight:700;font-size:13px;color:#36566c}.hidden{display:none!importan
 <p class="note">Calendar mein date select karne se attendance date set ho jayegi.</p>
 </div>
 <div class="card"><div class="action-title"><h3 style="margin:0">Selected Date Attendance</h3><span class="note" id="daySummary"></span></div><div id="dayList"></div></div>
-<div class="card">
+<div class="card" id="weeklyReportCard">
 <h3>Weekly / Date-wise Attendance Report</h3>
 <p class="note">Yahan kisi student ki pichle 7 din, ek haftay, ya apni select ki hui dates ki hazri aur chuttiyan check karein.</p>
 <label>Student Select Karein</label><select id="attendanceReportStudent"><option value="all">Tamam Students</option></select>
