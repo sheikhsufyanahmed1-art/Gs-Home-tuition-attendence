@@ -19,6 +19,35 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 .student,.task{padding:12px 0;border-bottom:1px solid var(--line)}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{padding:9px 2px;background:#eaf2f7;color:#174b68;border:1px solid #d8e5ec;box-shadow:none}.day.has-record{background:#d9f2eb;border-color:#9bd8c9;color:#12644f}.day.selected{outline:2px solid var(--teal)}
 .action-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 @media(max-width:520px){header h2{font-size:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:13px}button{padding:10px 11px}}
+.student{padding:12px 10px;border-radius:12px;transition:background .25s}.student:hover{background:#f3f9fb}.student.editing{background:#fff4dc;box-shadow:inset 4px 0 0 #b7791f}.student.flash{animation:studentFlash 1.8s ease}
+@keyframes studentFlash{0%{background:#7fe0c8;box-shadow:0 0 0 3px #0f9d8a55;transform:scale(1.025)}45%{background:#c9f3e8;box-shadow:0 0 0 6px #0f9d8a00}100%{background:transparent;box-shadow:none;transform:none}}
+.student .row{margin-top:8px}.student .row button{min-width:100px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0f9d8a;color:#fff;padding:11px 20px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:30;box-shadow:0 8px 24px #0f9d8a55}.toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---- Mix color theme ---- */
+:root{--navy:#4527a0;--blue:#1f7ae0;--teal:#0f9d8a;--bg:#f3effd}
+body{background:linear-gradient(180deg,#f3effd 0%,#e8f4fb 45%,#fff4e4 100%) fixed}
+header{background:linear-gradient(120deg,#6a3df0 0%,#1f7ae0 38%,#0f9d8a 70%,#f59e0b 100%);box-shadow:0 8px 22px #6a3df04d}
+nav{background:#f3effde6;backdrop-filter:blur(6px)}
+nav button{color:#4527a0;border:1px solid #d9cffa;transition:transform .15s,box-shadow .15s}
+nav button:hover{transform:translateY(-1px);box-shadow:0 4px 10px #6a3df02e}
+nav button.active{background:linear-gradient(135deg,#6a3df0,#1f7ae0);color:#fff;border-color:transparent;box-shadow:0 4px 12px #6a3df059}
+button{background:linear-gradient(135deg,#1f7ae0,#6a3df0)}
+button.green{background:linear-gradient(135deg,#16a06a,#0f9d8a)}
+button.red{background:linear-gradient(135deg,#e04b6a,#c64b4b)}
+button.orange{background:linear-gradient(135deg,#f59e0b,#e8761a)}
+button.teal{background:linear-gradient(135deg,#0f9d8a,#1fb5d6)}
+button.soft{background:#efe9ff;color:#4527a0;border:1px solid #d9cffa}
+nav button:not(.active){background:#fff}
+.card{border-top:4px solid #6a3df0}
+section .card:nth-of-type(2n){border-top-color:#0f9d8a}
+section .card:nth-of-type(3n){border-top-color:#f59e0b}
+.card h3{color:#4527a0}
+.stat{border:0;color:#183247}
+.stat:nth-child(6n+1){background:#e9e2ff}.stat:nth-child(6n+2){background:#ddf3ee}.stat:nth-child(6n+3){background:#ffefd2}
+.stat:nth-child(6n+4){background:#dcecff}.stat:nth-child(6n+5){background:#ffe1e8}.stat:nth-child(6n+6){background:#e1f6e3}
+th{background:#f0eaff;color:#4527a0}
+.day{background:#ece6ff;color:#4527a0;border-color:#d9cffa}
+.student:hover{background:#f6f1ff}
 </style></head>
 <body>
 <header><div class="brand"><h2>GS Tuition Academy</h2><div>Hazri, Fees, Daily Diary aur Performance Record</div></div></header>
@@ -47,12 +76,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </section>
 
 <section id="students" class="hidden">
-<div class="card"><h3>Naya Student Add Karein</h3>
+<div class="card" id="studentForm"><h3 id="studentFormTitle">Naya Student Add Karein</h3>
 <label>Student ka Naam</label><input id="name" placeholder="Student ka naam">
 <label>Monthly Fees (Rs.)</label><input id="monthlyFee" type="number" min="0" placeholder="Misal: 2000">
 <label>Parent WhatsApp Number</label><input id="parentWhatsapp" type="tel" inputmode="tel" placeholder="03XXXXXXXXX">
 <label>Note (Optional)</label><input id="studentNote" placeholder="Optional note">
-<button onclick="addStudent()">Save Student</button></div>
+<div class="row"><button id="studentSaveBtn" onclick="addStudent()">Save Student</button><button id="studentCancelBtn" class="soft hidden" onclick="cancelEdit()">Cancel Edit</button></div></div>
 <div class="card"><h3>Students ki List</h3><div id="studentList"></div></div>
 </section>
 
