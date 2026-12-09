@@ -1,0 +1,9 @@
+GS Tuition Academy - Daily Diary Menu Fix
+
+1. GitHub repository ke root folder mein is ZIP se index.html upload karein.
+2. GitHub par purani index.html ko replace karein (same filename: index.html).
+3. app.js ko replace karna zaroori nahi; is ZIP mein woh aapki original uploaded file ke mutabiq included hai.
+4. GitHub Pages update hone ke baad website reload karein.
+5. Menu ab mobile par multiple rows mein wrap hoga, is liye Daily Diary, Performance aur Cloud Account bhi nazar aane chahiye.
+
+IMPORTANT: Browser/site storage clear na karein. Is se phone par saved records delete ho sakte hain.
