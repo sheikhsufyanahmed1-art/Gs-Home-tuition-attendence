@@ -1,126 +1,116 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b68">
-<title>GS Tuition Academy</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b68"><title>GS Tuition Academy</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
-:root{--navy:#102a43;--blue:#176b87;--teal:#0f9d8a;--bg:#eef4f8;--ink:#183247;--muted:#63788a;--line:#dce7ee;--white:#fff}
+:root{--navy:#102a43;--blue:#176b87;--teal:#0f9d8a;--bg:#eef4f8;--ink:#183247;--muted:#63788a;--line:#dce7ee}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{background:linear-gradient(135deg,#102a43,#176b87 65%,#0f9d8a);color:#fff;padding:24px 16px 28px;text-align:left;border-radius:0 0 24px 24px;box-shadow:0 8px 24px #102a4326}
-header .brand{max-width:920px;margin:auto}header h2{font-size:24px;margin:0 0 5px;letter-spacing:.2px}header div{opacity:.88;font-size:14px}
-main{max-width:920px;margin:0 auto;padding:14px 14px 40px}
-nav{display:flex;gap:8px;overflow:auto;padding:8px 2px 14px;position:sticky;top:0;background:var(--bg);z-index:5}
-button{border:0;border-radius:11px;padding:11px 14px;background:var(--blue);color:white;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 5px #102a4318;transition:transform .12s,filter .12s}
-button:active{transform:scale(.98)}button:hover{filter:brightness(1.06)}nav button{white-space:nowrap;background:#fff;color:#36566c;border:1px solid var(--line);box-shadow:none}nav button:focus,nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-.card{background:var(--white);border:1px solid #e2ebf1;border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 5px 18px #1832470a}
-.card h3{margin:0 0 14px;font-size:18px;color:var(--navy)}.card h4{color:var(--navy)}
-input,select{width:100%;padding:12px 13px;border:1px solid #cbd9e3;border-radius:11px;margin:7px 0 14px;font-size:15px;background:#fbfdff;color:var(--ink)}input:focus,select:focus{outline:2px solid #80cbc4;border-color:var(--teal)}
-label{font-weight:700;font-size:13px;color:#36566c}.hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{background:linear-gradient(145deg,#f2f8fb,#e8f4f3);padding:14px;border-radius:14px;border:1px solid #e0edf0}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;color:var(--navy);margin-top:5px}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1;min-width:115px}.green{background:#16865f}.red{background:#c64b4b}.orange{background:#b7791f}.teal{background:var(--teal)}.soft{background:#e9f5f4;color:#11675e;box-shadow:none;border:1px solid #c8e7e2}
-.student{padding:13px 0;border-bottom:1px solid var(--line)}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}th{color:#49677a;background:#f5f9fb}
-.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{padding:10px 2px;background:#eaf2f7;color:#174b68;box-shadow:none;border:1px solid #d8e5ec}.day.has-record{background:#d9f2eb;border-color:#9bd8c9;color:#12644f}.day.selected{outline:2px solid var(--teal)}
-.note{font-size:12px;color:var(--muted);line-height:1.55}.statusline{padding:11px 12px;border-radius:11px;background:#f0f6f9;border:1px solid var(--line)}.action-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-@media(max-width:520px){header{padding:20px 15px 24px}header h2{font-size:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:21px}.card{padding:14px;border-radius:15px}button{padding:11px 12px}}
-</style>
-</head>
+header{background:linear-gradient(135deg,#102a43,#176b87 65%,#0f9d8a);color:white;padding:22px 16px;border-radius:0 0 22px 22px}header .brand,main{max-width:960px;margin:auto}header h2{margin:0 0 4px;font-size:23px}header div{opacity:.9;font-size:14px}
+main{padding:12px 13px 42px}nav{display:flex;gap:7px;overflow:auto;padding:8px 0 13px;position:sticky;top:0;background:var(--bg);z-index:5}
+button{border:0;border-radius:11px;padding:11px 13px;background:var(--blue);color:white;font-weight:700;font-size:14px;cursor:pointer}nav button{white-space:nowrap;background:white;color:#36566c;border:1px solid var(--line)}nav button.active{background:var(--navy);color:white}
+.card{background:white;border:1px solid #e2ebf1;border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:0 5px 18px #1832470a}.card h3{margin:0 0 13px;color:var(--navy);font-size:18px}
+label{display:block;font-weight:700;font-size:13px;color:#36566c}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd9e3;border-radius:10px;margin:6px 0 13px;font:inherit;background:#fbfdff;color:var(--ink)}
+textarea{resize:vertical}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.stat{background:#eef7f7;border:1px solid #deeeee;padding:12px;border-radius:13px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:21px;color:var(--navy);margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1;min-width:120px}.green{background:#16865f}.red{background:#c64b4b}.orange{background:#b7791f}.teal{background:var(--teal)}.soft{background:#e9f5f4;color:#11675e;border:1px solid #c8e7e2}
+.note{font-size:12px;color:var(--muted);line-height:1.55}.statusline{padding:10px;border-radius:10px;background:#f0f6f9;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:#49677a;background:#f5f9fb}
+.student,.task{padding:12px 0;border-bottom:1px solid var(--line)}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{padding:9px 2px;background:#eaf2f7;color:#174b68;border:1px solid #d8e5ec;box-shadow:none}.day.has-record{background:#d9f2eb;border-color:#9bd8c9;color:#12644f}.day.selected{outline:2px solid var(--teal)}
+.action-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){header h2{font-size:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:13px}button{padding:10px 11px}}
+</style></head>
 <body>
-<header><div class="brand"><h2>GS Tuition Academy</h2><div>Hazri aur Fees ka Record · Offline + Cloud Backup</div></div></header>
+<header><div class="brand"><h2>GS Tuition Academy</h2><div>Hazri, Fees, Daily Diary aur Performance Record</div></div></header>
 <main>
 <nav>
-<button onclick="showTab('home')">Dashboard</button>
-<button onclick="showTab('students')">Students</button>
-<button onclick="showTab('attendance')">Attendance</button>
-<button onclick="showTab('fees')">Fees</button>
-<button onclick="showTab('backup')">Backup</button>
+<button data-tab="home" onclick="showTab('home')" class="active">Dashboard</button>
+<button data-tab="students" onclick="showTab('students')">Students</button>
+<button data-tab="attendance" onclick="showTab('attendance')">Attendance</button>
+<button data-tab="fees" onclick="showTab('fees')">Fees</button>
+<button data-tab="diary" onclick="showTab('diary')">Daily Diary</button>
+<button data-tab="performance" onclick="showTab('performance')">Performance</button>
+<button data-tab="backup" onclick="showTab('backup')">Backup</button>
+<button data-tab="account" onclick="showTab('account')">Cloud Account</button>
 </nav>
-
-<section id="account">
-<div class="card">
-<h3>Cloud Account / Online Backup</h3>
-<p class="note">Apne email aur password se account banayein ya login karein. Login ke baad internet milne par data cloud ke sath sync hoga.</p>
-<label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="Apna email">
-<label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Kam az kam 6 characters">
-<div class="row"><button class="green" onclick="signUpCloud()">Naya Account Banayein</button><button onclick="signInCloud()">Login</button></div>
-<div class="row" style="margin-top:8px"><button class="red" onclick="signOutCloud()">Logout</button><button onclick="syncNow()">Abhi Sync Karein</button></div>
-<p id="cloudStatus" class="note">Cloud account login nahi hai. App filhal is phone par offline save kar rahi hai.</p>
-</div>
-</section>
 
 <section id="home">
 <div class="card"><h3>Aaj ka Dashboard</h3><div class="grid">
 <div class="stat"><small>Total Students</small><strong id="total">0</strong></div>
 <div class="stat"><small>Aaj Present</small><strong id="present">0</strong></div>
 <div class="stat"><small>Aaj Absent</small><strong id="absent">0</strong></div>
+<div class="stat"><small>Is Mahine Fees Received</small><strong id="dashFees">Rs. 0</strong></div>
+<div class="stat"><small>Aaj Diary Entries</small><strong id="dashDiary">0</strong></div>
+<div class="stat"><small>Is Mahine Test</small><strong id="dashTests">0</strong></div>
 </div></div>
+<div class="card"><h3>Cloud Status</h3><p id="dashboardCloud" class="statusline note">Cloud login nahi hai. Data phone par save hai.</p></div>
 </section>
 
 <section id="students" class="hidden">
 <div class="card"><h3>Naya Student Add Karein</h3>
 <label>Student ka Naam</label><input id="name" placeholder="Student ka naam">
-<label>Monthly Fees (Har Student ki Alag)</label><input id="monthlyFee" type="number" min="0" placeholder="Misal: 2000">
+<label>Monthly Fees (Rs.)</label><input id="monthlyFee" type="number" min="0" placeholder="Misal: 2000">
+<label>Parent WhatsApp Number</label><input id="parentWhatsapp" type="tel" inputmode="tel" placeholder="03XXXXXXXXX">
 <label>Note (Optional)</label><input id="studentNote" placeholder="Optional note">
-<button onclick="addStudent()">Save Student</button>
-</div>
+<button onclick="addStudent()">Save Student</button></div>
 <div class="card"><h3>Students ki List</h3><div id="studentList"></div></div>
 </section>
 
 <section id="attendance" class="hidden">
-<div class="card"><div class="action-title"><h3 style="margin:0">Attendance</h3><button class="soft" type="button" onclick="document.getElementById('weeklyReportCard').scrollIntoView({behavior:'smooth',block:'start'})">Weekly Report Dekhein</button></div><p class="note">Hazri lagayein ya neeche weekly report mein chuttiyon ka hisaab dekhein.</p></div>
 <div class="card"><h3>Attendance Lagayein</h3>
-<label>Student Select Karein</label><select id="attendanceStudent"></select>
-<label>Date</label><input type="date" id="attendanceDate">
-<div class="row">
-<button class="green" onclick="markAttendance('Present')">Present</button>
-<button class="red" onclick="markAttendance('Absent')">Absent</button>
-<button class="orange" onclick="markAttendance('Leave')">Leave</button>
-</div>
-<div style="margin-top:12px"><button class="teal" style="width:100%" onclick="presentAll()">✓ Sab Students Present Karein (Selected Date)</button><p class="note">Ye button sirf selected date ki attendance update karega. Pichle dinon ka record safe rahega.</p></div>
-</div>
-<div class="card"><h3>Monthly Attendance Calendar</h3>
-<input type="month" id="calendarMonth"><div class="calendar" id="calendar"></div>
-<p class="note">Calendar mein date select karne se attendance date set ho jayegi.</p>
-</div>
-<div class="card"><div class="action-title"><h3 style="margin:0">Selected Date Attendance</h3><span class="note" id="daySummary"></span></div><div id="dayList"></div></div>
-<div class="card" id="weeklyReportCard">
-<h3>Weekly / Date-wise Attendance Report</h3>
-<p class="note">Yahan kisi student ki pichle 7 din, ek haftay, ya apni select ki hui dates ki hazri aur chuttiyan check karein.</p>
-<label>Student Select Karein</label><select id="attendanceReportStudent"><option value="all">Tamam Students</option></select>
-<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-<div><label>Shuru ki Tareekh</label><input type="date" id="attendanceReportFrom"></div>
-<div><label>Aakhri Tareekh</label><input type="date" id="attendanceReportTo"></div>
-</div>
-<div class="row"><button class="teal" onclick="renderAttendanceReport()">Report Dekhein</button><button class="soft" onclick="setLastSevenDays()">Aakhri 7 Din</button></div>
-<div id="attendanceReport" style="overflow-x:auto;margin-top:12px"></div>
-</div>
+<label>Student</label><select id="attendanceStudent"></select><label>Date</label><input type="date" id="attendanceDate">
+<div class="row"><button class="green" onclick="markAttendance('Present')">Present</button><button class="red" onclick="markAttendance('Absent')">Absent</button><button class="orange" onclick="markAttendance('Leave')">Leave</button></div>
+<button class="teal" style="width:100%;margin-top:10px" onclick="presentAll()">✓ Sab Students Present Karein</button>
+<p class="note">Present All sirf selected date ko update karta hai; pichle dinon ki attendance safe rahegi.</p></div>
+<div class="card"><h3>Monthly Calendar</h3><input type="month" id="calendarMonth"><div id="calendar" class="calendar"></div><div id="dayList"></div></div>
+<div class="card"><h3>Weekly / Date-wise Attendance Report</h3>
+<label>Student</label><select id="attendanceReportStudent"></select>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label>From</label><input type="date" id="attendanceReportFrom"></div><div><label>To</label><input type="date" id="attendanceReportTo"></div></div>
+<div class="row"><button onclick="renderAttendanceReport()">Report Dekhein</button><button class="soft" onclick="setLastSevenDays()">Aakhri 7 Din</button></div><div id="attendanceReport"></div></div>
 </section>
 
 <section id="fees" class="hidden">
-<div class="card"><h3>Fees Receive Karein</h3>
-<label>Student Select Karein</label><select id="feeStudent"></select>
-<label>Yeh Fee Kis Mahine Ki Hai?</label><input type="month" id="feeMonth"><p class="note">Misal: December ki fee January mein mile, to yahan December select karein aur neeche payment ki asal tareekh January wali dalein.</p>
-<label>Received Amount (Rs.)</label><input type="number" id="amount" min="1" placeholder="Misal: 1000">
+<div class="card"><h3>Fees Receive Karein</h3><label>Student</label><select id="feeStudent"></select>
+<label>Yeh Fee Kis Mahine Ki Hai?</label><input type="month" id="feeMonth">
+<label>Received Amount (Rs.)</label><input type="number" id="amount" min="1">
 <label>Fee Kis Tareekh Ko Mili?</label><input type="date" id="paymentDate">
-<label>Note (Optional)</label><input id="paymentNote" placeholder="Cash / Bank / Note">
-<button onclick="addPayment()">Save Payment</button>
-</div>
-<div class="card"><h3>Mahine Ki Fees ka Hisab</h3>
-<label>Kis Mahine Ka Hisab Dekhna Hai?</label><input type="month" id="reportMonth">
-<div class="grid"><div class="stat"><small>Total Fees</small><strong id="feeExpected">Rs. 0</strong></div><div class="stat"><small>Wasool Shuda Fees</small><strong id="feeReceived">Rs. 0</strong></div><div class="stat"><small>Baqaya Fees</small><strong id="feeRemaining">Rs. 0</strong></div></div><div id="feeReport"></div>
-</div>
-<div class="card"><h3>Fees Jama Karne Ki History</h3><div id="history"></div></div>
+<label>Note</label><input id="paymentNote" placeholder="Cash / Bank / Note"><button onclick="addPayment()">Save Payment</button></div>
+<div class="card"><h3>Monthly Fees Report</h3><label>Month</label><input type="month" id="reportMonth"><div class="grid"><div class="stat"><small>Total Fees</small><strong id="feeExpected">Rs. 0</strong></div><div class="stat"><small>Received</small><strong id="feeReceived">Rs. 0</strong></div><div class="stat"><small>Remaining</small><strong id="feeRemaining">Rs. 0</strong></div></div><div id="feeReport"></div></div>
+<div class="card"><h3>Payment History</h3><div id="history"></div></div>
 </section>
 
-<section id="backup" class="hidden">
-<div class="card"><h3>Data Backup & Restore</h3>
-<p class="note">Apna data safe rakhne ke liye regular backup download karein. Data isi phone ke browser mein save hota hai.</p>
-<button onclick="backup()">Download Backup</button>
-<label>Backup File Restore Karein</label><input type="file" id="backupFile" accept=".json,application/json">
-<button onclick="restore()">Restore Backup</button>
-<button onclick="exportCSV()">Fees CSV Download</button>
+<section id="diary" class="hidden">
+<div class="card"><h3>Daily Diary / Homework</h3>
+<label>Date</label><input type="date" id="diaryDate"><label>Student</label><select id="diaryStudent"></select>
+<label>Subject</label><input id="diarySubject" placeholder="Misal: Physics">
+<label>Homework / Daily Task</label><textarea id="diaryTask" rows="3" placeholder="Aaj ka homework ya task likhein"></textarea>
+<button class="teal" onclick="addDiaryTask()">Diary Save Karein</button></div>
+<div class="card"><h3>Diary Records aur WhatsApp</h3><label>Date</label><input type="date" id="diaryListDate">
+<label>Student</label><select id="diaryListStudent"></select><div id="diaryList"></div>
+<button class="green" onclick="sendDailyDiary()">Selected Student ki Daily Diary WhatsApp</button></div>
+</section>
+
+<section id="performance" class="hidden">
+<div class="card"><h3>Daily Test Marks</h3><label>Student</label><select id="testStudent"></select>
+<label>Test Date</label><input type="date" id="testDate"><label>Subject</label><input id="testSubject" placeholder="Misal: Chemistry">
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label>Obtained Marks</label><input id="testObtained" type="number" min="0" step="0.5"></div><div><label>Total Marks</label><input id="testTotal" type="number" min="0.5" step="0.5"></div></div>
+<label>Test / Chapter</label><input id="testNote" placeholder="Optional"><button class="teal" onclick="addTestMark()">Marks Save Karein</button></div>
+<div class="card"><h3>Student Performance / Weekly Report</h3><label>Student</label><select id="performanceStudent"></select>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label>From</label><input type="date" id="performanceFrom"></div><div><label>To</label><input type="date" id="performanceTo"></div></div>
+<div class="row"><button onclick="renderPerformance()">Report Dekhein</button><button class="green" onclick="sendWeeklyReport()">Weekly Report WhatsApp</button></div><div id="performanceReport"></div></div>
+</section>
+
+<section id="backup" class="hidden"><div class="card"><h3>Backup & Restore</h3><p class="note">Cloud Sync ke bawajood regular backup download karna behtar hai.</p>
+<button onclick="backup()">Download Complete Backup</button><label>Restore JSON Backup</label><input type="file" id="backupFile" accept=".json,application/json"><button onclick="restore()">Restore Backup</button>
+</div></section>
+
+<section id="account" class="hidden"><div class="card"><h3>Cloud Account / Online Backup</h3>
+<p class="note">Email aur password se account banayein ya login karein. Data phone par foran save hota hai aur internet milne par Supabase Cloud se sync hota hai.</p>
+<label>Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="Apna email">
+<label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Kam az kam 6 characters">
+<div class="row"><button class="green" onclick="signUpCloud()">Naya Account</button><button onclick="signInCloud()">Login</button></div>
+<div class="row" style="margin-top:8px"><button class="red" onclick="signOutCloud()">Logout</button><button onclick="syncNow(true)">Abhi Sync Karein</button></div>
+<p id="cloudStatus" class="statusline note">Cloud login nahi hai. Data phone par save hai.</p>
 </div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

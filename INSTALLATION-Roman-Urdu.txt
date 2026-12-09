@@ -1,0 +1,32 @@
+GS TUITION ACADEMY - COMPLETE PACKAGE
+
+Includes:
+- Existing-style Dashboard, Students, Attendance, Present All, Calendar and weekly attendance report
+- Fees with separate fee-month and payment-date
+- Daily Diary by date/student/subject, with WhatsApp share
+- Test marks and student performance, with WhatsApp weekly report
+- Parent WhatsApp number on student profile
+- Offline-first local storage
+- Supabase cloud snapshot sync for ALL app records
+- Backup/Restore
+- PWA files for GitHub Pages
+
+INSTALL (one-time):
+1. Download and unzip this package.
+2. Supabase: open SQL Editor, paste all of SUPABASE-ONE-TIME-SETUP.sql and click Run.
+   This creates a new table only; it does not delete or alter existing attendance/fees tables.
+3. GitHub: open repository sheikhsufyanahmed1-art/Gs-Home-tuition-attendence.
+   Replace index.html and app.js with these files. Replace sw.js and add manifest.webmanifest.
+   Commit the changes.
+4. Open GitHub Pages website and sign in to the same Cloud Account as before.
+5. The first successful sync imports/merges the current phone's local data into the new cloud snapshot.
+   Keep a downloaded backup before first login/sync as an extra precaution.
+
+IMPORTANT DATA NOTES:
+- This release uses a new private Supabase table named tuition_app_data for one complete app snapshot per user.
+- On first sync, the app merges existing local phone records with any existing snapshot for this account.
+- After that, all new diary, marks, attendance, fees and student changes are saved to this snapshot.
+- WhatsApp buttons open WhatsApp with a prepared message. Review it and press Send yourself.
+- GitHub Pages is static hosting. Supabase is the database/auth provider.
+- Browser local storage remains the offline copy. Clearing browser/site data can erase that local copy; cloud login can restore the latest successfully synced snapshot.
+- For two devices editing at the same time, sync merges records by record ID and update timestamp. Avoid editing the same record simultaneously on both devices.
