@@ -111,4 +111,30 @@ async function syncNow(initial=false){
     if(!sr.error && !ar.error && !pr.error){
       data.students=sr.data.map(x=>({id:Number(x.id),name:x.name,fee:Number(x.monthly_fee||0),note:x.note||'',whatsapp:x.parent_whatsapp||'',updatedAt:Date.now()}));
       data.attendance=ar.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),date:String(x.attendance_date||''),status:x.status,updatedAt:Date.now()}));
-      data.payments=pr.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),month:String(x.fee_month||'').slice(0,7),amount:Number(x.a
+      data.payments=pr.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),month:String(x.fee_month||'').slice(0,7),amount:Number(x.amount||0),date:String(x.paid_on||''),note:x.note||'',updatedAt:Date.now()}));
+      localStorage.setItem(KEY,JSON.stringify(data));render();
+    }
+  }
+  const payload=JSON.parse(JSON.stringify(data));
+  const {error:upErr}=await cloud.from('tuition_app_data').upsert({user_id:currentUser.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(upErr)throw upErr;
+  setStatus('Cloud sync mukammal. Diary, marks, attendance aur fees online save hain.');
+ }catch(e){setStatus('Cloud sync error: '+(e.message||'Database error')+'. Phone par data save hai.')}
+ finally{syncing=false}
+}
+function init(){
+ $('attendanceDate').value=today;$('paymentDate').value=today;$('feeMonth').value=thisMonth;$('reportMonth').value=thisMonth;$('calendarMonth').value=thisMonth;
+ $('diaryDate').value=$('diaryListDate').value=$('testDate').value=today;
+ $('performanceFrom').value=dateOffset(today,-6);$('performanceTo').value=today;
+ $('attendanceReportFrom').value=dateOffset(today,-6);$('attendanceReportTo').value=today;
+ $('reportMonth').addEventListener('change',renderFees);$('attendanceDate').addEventListener('change',()=>{renderCalendar();renderDayList()});
+ $('calendarMonth').addEventListener('change',renderCalendar);$('attendanceReportFrom').addEventListener('change',renderAttendanceReport);$('attendanceReportTo').addEventListener('change',renderAttendanceReport);$('attendanceReportStudent').addEventListener('change',renderAttendanceReport);
+ $('diaryListDate').addEventListener('change',renderDiary);$('diaryListStudent').addEventListener('change',renderDiary);
+ $('performanceStudent').addEventListener('change',renderPerformance);$('performanceFrom').addEventListener('change',renderPerformance);$('performanceTo').addEventListener('change',renderPerformance);
+ render();
+ if(cloud){cloud.auth.getSession().then(({data:r})=>{if(r.session){currentUser=r.session.user;syncNow(true)}});cloud.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session){currentUser=session.user;setTimeout(()=>syncNow(true),0)}if(event==='SIGNED_OUT'){currentUser=null;setStatus('Logout. Phone par local data mojood hai.')}})}
+}
+window.addEventListener('online',()=>{if(currentUser)syncNow(true)});
+window.addEventListener('offline',()=>setStatus('Internet band. Data phone par safe hai.'));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+init();
