@@ -7,7 +7,7 @@ const now=new Date();
 const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
 const thisMonth=today.slice(0,7);
 const cloud=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
-let currentUser=null,syncing=false,syncTimer=null;
+let currentUser=null,syncing=false,syncTimer=null,editingStudentId=null;
 function money(n){return 'Rs. '+Number(n||0).toLocaleString('en-PK')}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function uid(){return Date.now()+Math.floor(Math.random()*100000)+1}
@@ -38,17 +38,39 @@ function render(){
  $('dashFees').textContent=money(data.payments.filter(p=>p.month===thisMonth).reduce((n,p)=>n+p.amount,0));
  $('dashDiary').textContent=data.diary.filter(x=>x.date===today).length;
  $('dashTests').textContent=data.tests.filter(x=>x.date.startsWith(thisMonth)).length;
- $('studentList').innerHTML=students.length?students.map(s=>`<div class="student"><b>${safe(s.name)}</b><br>Monthly Fee: ${money(s.fee)}<br>Parent WhatsApp: ${safe(s.whatsapp||'Not added')}<br><button class="red" onclick="deleteStudent(${s.id})">Delete Student</button></div>`).join(''):'Abhi koi student add nahi hua.';
+  $('studentList').innerHTML=students.length?students.map(s=>`<div class="student"><b>${safe(s.name)}</b><br>Monthly Fee: ${money(s.fee)}<br>Parent WhatsApp: ${safe(s.whatsapp||'Not added')}<br>Note: ${safe(s.note||'—')}<div class="row" style="margin-top:8px"><button class="orange" onclick="editStudent(${s.id})">Edit Student</button><button class="red" onclick="deleteStudent(${s.id})">Delete Student</button></div></div>`).join(''):'Abhi koi student add nahi hua.';
  for(const id of ['attendanceStudent','feeStudent','diaryStudent','testStudent','performanceStudent'])setOptions(id,students);
  setOptions('attendanceReportStudent',students,true);setOptions('diaryListStudent',students,true);
  renderFees();renderCalendar();renderDayList();renderAttendanceReport();renderDiary();renderPerformance();
 }
 function addStudent(){
- const name=$('name').value.trim(),fee=Number($('monthlyFee').value),whatsapp=$('parentWhatsapp').value.trim(),note=$('studentNote').value.trim();
- if(!name||$('monthlyFee').value===''||fee<0)return alert('Student ka naam aur monthly fee sahi enter karein.');
- data.students.push(stamp({id:uid(),name,fee,whatsapp,note}));
- $('name').value=$('monthlyFee').value=$('parentWhatsapp').value=$('studentNote').value='';
- save();alert('Student save ho gaya.');
+  const name=$('name').value.trim(),fee=Number($('monthlyFee').value),whatsapp=$('parentWhatsapp').value.trim(),note=$('studentNote').value.trim();
+  if(!name||$('monthlyFee').value===''||fee<0)return alert('Student ka naam aur monthly fee sahi enter karein.');
+  if(editingStudentId!==null){
+    const student=data.students.find(s=>Number(s.id)===Number(editingStudentId));
+    if(!student){cancelStudentEdit();return alert('Student record nahi mila.');}
+    Object.assign(student,{name,fee,whatsapp,note});stamp(student);
+    cancelStudentEdit();save();alert('Student ki information update ho gayi.');return;
+  }
+  data.students.push(stamp({id:uid(),name,fee,whatsapp,note}));
+  $('name').value=$('monthlyFee').value=$('parentWhatsapp').value=$('studentNote').value='';
+  save();alert('Student save ho gaya.');
+}
+function editStudent(id){
+  const student=data.students.find(s=>Number(s.id)===Number(id));
+  if(!student)return alert('Student record nahi mila.');
+  editingStudentId=Number(id);
+  $('name').value=student.name||'';$('monthlyFee').value=student.fee??0;
+  $('parentWhatsapp').value=student.whatsapp||'';$('studentNote').value=student.note||'';
+  $('saveStudentBtn').textContent='Update Student';
+  $('cancelStudentEditBtn').classList.remove('hidden');
+  showTab('students');$('name').focus();
+}
+function cancelStudentEdit(){
+  editingStudentId=null;
+  $('name').value=$('monthlyFee').value=$('parentWhatsapp').value=$('studentNote').value='';
+  $('saveStudentBtn').textContent='Save Student';
+  $('cancelStudentEditBtn').classList.add('hidden');
 }
 function tombstone(type,id){data._deleted[type].push(Number(id));}
 function deleteStudent(id){if(!confirm('Student aur us ke tamam records delete karne hain?'))return;tombstone('students',id);for(const k of ['attendance','payments','diary','tests']){data[k].filter(x=>Number(x.studentId)===Number(id)).forEach(x=>tombstone(k,x.id));data[k]=data[k].filter(x=>Number(x.studentId)!==Number(id))}data.students=data.students.filter(x=>Number(x.id)!==Number(id));save()}

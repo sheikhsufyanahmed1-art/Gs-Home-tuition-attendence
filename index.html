@@ -52,7 +52,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <label>Monthly Fees (Rs.)</label><input id="monthlyFee" type="number" min="0" placeholder="Misal: 2000">
 <label>Parent WhatsApp Number</label><input id="parentWhatsapp" type="tel" inputmode="tel" placeholder="03XXXXXXXXX">
 <label>Note (Optional)</label><input id="studentNote" placeholder="Optional note">
-<button onclick="addStudent()">Save Student</button></div>
+<div class="row"><button id="saveStudentBtn" onclick="addStudent()">Save Student</button><button id="cancelStudentEditBtn" class="soft hidden" onclick="cancelStudentEdit()">Cancel Edit</button></div></div>
 <div class="card"><h3>Students ki List</h3><div id="studentList"></div></div>
 </section>
 
