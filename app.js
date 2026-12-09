@@ -38,36 +38,20 @@ function render(){
  $('dashFees').textContent=money(data.payments.filter(p=>p.month===thisMonth).reduce((n,p)=>n+p.amount,0));
  $('dashDiary').textContent=data.diary.filter(x=>x.date===today).length;
  $('dashTests').textContent=data.tests.filter(x=>x.date.startsWith(thisMonth)).length;
- $('studentList').innerHTML=students.length?students.map(s=>`<div class="student${s.id===editingStudentId?' editing':''}${s.id===flashStudentId?' flash':''}" id="stu-${s.id}"><b>${safe(s.name)}</b><br>Monthly Fee: ${money(s.fee)}<br>Parent WhatsApp: ${safe(s.whatsapp||'Not added')}${s.note?'<br>Note: '+safe(s.note):''}<div class="row"><button class="orange" onclick="editStudent(${s.id})">Edit</button><button class="red" onclick="deleteStudent(${s.id})">Delete</button></div></div>`).join(''):'Abhi koi student add nahi hua.';
+ $('studentList').innerHTML=students.length?students.map(s=>`<div class="student"><b>${safe(s.name)}</b><br>Monthly Fee: ${money(s.fee)}<br>Parent WhatsApp: ${safe(s.whatsapp||'Not added')}<br><button class="red" onclick="deleteStudent(${s.id})">Delete Student</button></div>`).join(''):'Abhi koi student add nahi hua.';
  for(const id of ['attendanceStudent','feeStudent','diaryStudent','testStudent','performanceStudent'])setOptions(id,students);
  setOptions('attendanceReportStudent',students,true);setOptions('diaryListStudent',students,true);
  renderFees();renderCalendar();renderDayList();renderAttendanceReport();renderDiary();renderPerformance();
 }
-let editingStudentId=null,flashStudentId=null;
-function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2300)}
-function resetStudentForm(){editingStudentId=null;$('name').value=$('monthlyFee').value=$('parentWhatsapp').value=$('studentNote').value='';$('studentFormTitle').textContent='Naya Student Add Karein';$('studentSaveBtn').textContent='Save Student';$('studentCancelBtn').classList.add('hidden')}
-function cancelEdit(){resetStudentForm();render()}
-function editStudent(id){
- const s=data.students.find(x=>x.id===Number(id));if(!s)return;
- editingStudentId=s.id;
- $('name').value=s.name;$('monthlyFee').value=s.fee;$('parentWhatsapp').value=s.whatsapp||'';$('studentNote').value=s.note||'';
- $('studentFormTitle').textContent='Student Edit Karein';$('studentSaveBtn').textContent='Update Student';$('studentCancelBtn').classList.remove('hidden');
- render();$('studentForm').scrollIntoView({behavior:'smooth',block:'start'});$('name').focus({preventScroll:true});
-}
 function addStudent(){
  const name=$('name').value.trim(),fee=Number($('monthlyFee').value),whatsapp=$('parentWhatsapp').value.trim(),note=$('studentNote').value.trim();
  if(!name||$('monthlyFee').value===''||fee<0)return alert('Student ka naam aur monthly fee sahi enter karein.');
- const wasEdit=editingStudentId!==null;let id=null;
- if(wasEdit){const s=data.students.find(x=>x.id===editingStudentId);if(s){Object.assign(s,{name,fee,whatsapp,note});stamp(s);id=s.id}}
- if(id===null){id=uid();data.students.push(stamp({id,name,fee,whatsapp,note}))}
- resetStudentForm();flashStudentId=id;
- save();
- toast(wasEdit?'Student update ho gaya.':'Student save ho gaya.');
- const el=$('stu-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
- setTimeout(()=>{flashStudentId=null},2200);
+ data.students.push(stamp({id:uid(),name,fee,whatsapp,note}));
+ $('name').value=$('monthlyFee').value=$('parentWhatsapp').value=$('studentNote').value='';
+ save();alert('Student save ho gaya.');
 }
 function tombstone(type,id){data._deleted[type].push(Number(id));}
-function deleteStudent(id){if(!confirm('Student aur us ke tamam records delete karne hain?'))return;if(editingStudentId===Number(id))resetStudentForm();tombstone('students',id);for(const k of ['attendance','payments','diary','tests']){data[k].filter(x=>Number(x.studentId)===Number(id)).forEach(x=>tombstone(k,x.id));data[k]=data[k].filter(x=>Number(x.studentId)!==Number(id))}data.students=data.students.filter(x=>Number(x.id)!==Number(id));save()}
+function deleteStudent(id){if(!confirm('Student aur us ke tamam records delete karne hain?'))return;tombstone('students',id);for(const k of ['attendance','payments','diary','tests']){data[k].filter(x=>Number(x.studentId)===Number(id)).forEach(x=>tombstone(k,x.id));data[k]=data[k].filter(x=>Number(x.studentId)!==Number(id))}data.students=data.students.filter(x=>Number(x.id)!==Number(id));save()}
 function markAttendance(status){const studentId=Number($('attendanceStudent').value),date=$('attendanceDate').value;if(!studentId||!date)return alert('Student aur date select karein.');const old=data.attendance.find(a=>a.studentId===studentId&&a.date===date);if(old){old.status=status;stamp(old)}else data.attendance.push(stamp({id:uid(),studentId,date,status}));save();alert('Attendance save ho gayi.')}
 function presentAll(){const date=$('attendanceDate').value;if(!date||!data.students.length)return alert('Date select karein aur students add karein.');if(!confirm(`${date} ke liye tamam students Present mark karne hain?`))return;data.students.forEach(s=>{let a=data.attendance.find(x=>x.studentId===s.id&&x.date===date);if(a){a.status='Present';stamp(a)}else data.attendance.push(stamp({id:uid(),studentId:s.id,date,status:'Present'}))});save();alert('Present All complete.')}
 function addPayment(){const studentId=Number($('feeStudent').value),month=$('feeMonth').value,amount=Number($('amount').value),date=$('paymentDate').value,note=$('paymentNote').value.trim();if(!studentId||!month||amount<=0||!date)return alert('Student, fee month, amount aur payment date enter karein.');data.payments.push(stamp({id:uid(),studentId,month,amount,date,note}));$('amount').value=$('paymentNote').value='';save();alert('Payment save ho gayi.')}
@@ -108,4 +92,23 @@ function mergeData(local,remote){
 }
 function scheduleCloudSync(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(false),900)}
 async function signUpCloud(){if(!cloud)return alert('Supabase load nahi hua; internet check karein.');const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<6)return alert('Valid email aur 6+ character password enter karein.');setStatus('Account ban raha hai...');const {data:r,error}=await cloud.auth.signUp({email,password});if(error)return setStatus('Error: '+error.message);if(r.session){currentUser=r.user;await syncNow(true)}else setStatus('Account request ho gayi. Email verify karein, phir login karein.')}
-async function signInCloud(){if(!cloud)return alert('Supabase load nahi hua.');const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password)return alert('Email aur password enter karein.');setStatus('Login ho raha hai...');const {data:r,error}=await cloud.auth.signInWithPa
+async function signInCloud(){if(!cloud)return alert('Supabase load nahi hua.');const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password)return alert('Email aur password enter karein.');setStatus('Login ho raha hai...');const {data:r,error}=await cloud.auth.signInWithPassword({email,password});if(error)return setStatus('Login error: '+error.message);currentUser=r.user;await syncNow(true)}
+async function signOutCloud(){if(!cloud)return;const {error}=await cloud.auth.signOut();if(error)return setStatus(error.message);currentUser=null;setStatus('Logout. Phone par local data mojood hai.')}
+async function syncNow(initial=false){
+ if(!cloud||!currentUser||syncing)return;if(!navigator.onLine){setStatus('Internet band hai. Phone data safe; online aane par sync hoga.');return}
+ syncing=true;setStatus('Cloud sync ho raha hai...');
+ try{
+  const {data:row,error}=await cloud.from('tuition_app_data').select('payload,updated_at').eq('user_id',currentUser.id).maybeSingle();
+  if(error)throw error;
+  if(row&&row.payload){data=mergeData(data,normalize(row.payload));localStorage.setItem(KEY,JSON.stringify(data));render()}
+  else if(!row && !data.students.length && !data.attendance.length && !data.payments.length){
+    // First-use migration: if this device has no local records, import the legacy cloud tables.
+    const [sr,ar,pr]=await Promise.all([
+      cloud.from('students').select('*'),
+      cloud.from('attendance').select('*'),
+      cloud.from('fee_payments').select('*')
+    ]);
+    if(!sr.error && !ar.error && !pr.error){
+      data.students=sr.data.map(x=>({id:Number(x.id),name:x.name,fee:Number(x.monthly_fee||0),note:x.note||'',whatsapp:x.parent_whatsapp||'',updatedAt:Date.now()}));
+      data.attendance=ar.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),date:String(x.attendance_date||''),status:x.status,updatedAt:Date.now()}));
+      data.payments=pr.data.map(x=>({id:Number(x.id),studentId:Number(x.student_id),month:String(x.fee_month||'').slice(0,7),amount:Number(x.a
